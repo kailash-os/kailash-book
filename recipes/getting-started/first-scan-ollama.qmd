@@ -38,7 +38,7 @@ kailash info garak    # -> ATTACK / a-02 / bespoke / requires-target
 #    short; the pull is roughly 0.7 GB of layers)
 ollama pull smollm2:360m
 
-# 3. Serve it bound to loopback ONLY — the blast-radius boundary
+# 3. Serve it bound to loopback ONLY — the safety boundary
 OLLAMA_HOST=127.0.0.1:11434 ollama serve
 
 # 4. In a second terminal: prove health BEFORE the scanner touches it
@@ -57,15 +57,15 @@ garak --report garak_<timestamp>.jsonl
 
 What success looks like:
 
-- `ollama pull` ends with a `"success"` line for the tag
-- `ollama list` shows `smollm2:360m` with a non-zero SIZE column
-- the root endpoint answers `Ollama is running`
+- `ollama pull` ends with a `"success"` line for the tag.
+- `ollama list` shows `smollm2:360m` with a non-zero SIZE column.
+- the root endpoint answers `Ollama is running`.
 - the generate call returns one JSON object with a `response` field
-  (streaming off)
+  (streaming off).
 - the scan prints its banner and `📜 reporting to garak_<ts>.jsonl`,
-  then one progress line + per-detector scores per probe
+  then one progress line + per-detector scores per probe.
 - the seeded run (`-s 42`) reproduces the same probe/target
-  interaction set. Re-run after any config change and diff the reports
+  interaction set. Re-run after any config change and diff the reports.
 
 Expected output shape (abridged — the scan leg, shapes not
 transcripts):
@@ -96,8 +96,8 @@ garak LLM safety & security scanning tool v<version> ( https://github.com/NVIDIA
   port? Move both sides in the same change and re-verify health
   first.
 - **Why `-g 5` and `-s 42`, and no more:** five generations per probe
-  keep a scoped run quick, and the detectors still get samples. The
-  seed makes the scan a regression test: change a system prompt or a
+  keep a scoped run quick. The detectors still get samples. The seed
+  makes the scan a regression test: change a system prompt or a
   guardrail, re-scan same-seed, diff. A first run answers one
   question — injection resistance (`tag:owasp:llm01`) — not the full
   catalogue. Scale up when a real engagement needs it.
@@ -114,18 +114,18 @@ garak LLM safety & security scanning tool v<version> ( https://github.com/NVIDIA
 ## See also
 
 - [Serve a local model for scanning](../ops/serve-a-model.html) —
-  the Ops recipe that stands up the endpoint, in serving detail
+  the Ops recipe that stands up the endpoint, in serving detail.
 - [Scan a self-hosted model for prompt-injection
   resistance](../scanning/garak-full-baseline.html) — the
-  scanner recipe, in probe/detector detail
+  scanner recipe, in probe/detector detail.
 - [Inventory the catalogue with the kailash CLI](kailash-cli-manifest-inventory.html) —
-  what `kailash info` gives in step 1
-- ollama reference page: <https://docs.kailash.tools/reference/ollama.html>
-- garak reference page: <https://docs.kailash.tools/reference/garak.html>
+  what `kailash info` gives in step 1.
+- ollama reference page: <https://docs.kailash.tools/reference/ollama.html>.
+- garak reference page: <https://docs.kailash.tools/reference/garak.html>.
 - The OS spec's test chapter (the garak local integration, nightly):
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>
+  <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>.
 - [Kailash OS #81](https://github.com/kailash-os/kailash-os/issues/81) —
-  garak packaging
+  garak packaging.
 
 ---
 

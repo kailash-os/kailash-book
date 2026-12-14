@@ -16,10 +16,10 @@ toc-title: Recipe
 
 The release names twelve download targets: profiles × formats ×
 architectures. Pick once, correctly, and by role. The set must carry
-enough tooling for the work. The set must not carry gigabytes that
-never run. No desktop belongs on a box that only an agent touches.
-Choosing a profile IS choosing the image. Make the choice a decision,
-not a guess.
+enough tooling for the work. It must not carry gigabytes that never
+run. No desktop belongs on a box that only an agent touches. The
+profile pick chooses the image, so make the choice a decision, not a
+guess.
 
 ## Solution
 
@@ -33,8 +33,8 @@ exact artefact and its size budget:
 | `full` | the complete live catalogue ("kali-everything" lab scope) | the live demonstrator, or every category present for exploration |
 | `headless-agent` | base + CLI only, no desktop; the qcow2 grows at first boot | an automation host or an agent-operated box (O-7 grants apply) |
 
-The budget table (from the declared build matrix — every artefact's
-budget is enforced by construction):
+The budget table (from the declared build matrix — the build
+enforces every budget by construction):
 
 | Target (`nix build .#<ref>`) | Profile | System | Budget |
 |---|---|---|---|
@@ -68,29 +68,29 @@ Expected output shape (one row per profile, TAB-separated):
 
 ## Discussion
 
-- **The profile is baked into the image name:** a release asset reads
-  `kailash-<tag>-kailash-<profile>.<ext>`. The profile pick happens at
-  download, not at boot (or pull the matching flake ref). That is why
-  this recipe is a download-time decision, not a post-boot one.
+- **The image name encodes the profile:** a release asset reads
+  `kailash-<tag>-kailash-<profile>.<ext>`. The pick happens at
+  download, not at boot (or pull the matching flake ref). So the
+  recipe is a download-time decision, not a post-boot one.
 - **Categories give finer precision:** between `redteam-ai`
   and `full`, prefer the former unless the complete catalogue is the
   goal. Anything narrower comes as a declarative category enablement +
   rebuild (see [Enable the first category](first-category.html)). The
   category modules are the same modules the profiles use.
-- **Data packs are never part of the choice:** wordlists, SDR and
-  other corpora use opt-in `kailash-data.*` derivations. The packs
-  stay excluded from every default image by construction. No profile
-  carries them, and no profile choice can pull them in (see
-  [Refresh wordlists and data packs](../admin/data-packs.html)).
-- **Safety posture is identical across profiles:** the double-key
-  lab-mode gate and the `requires-target` refusals are properties of
-  the manifest rows and the base safety module. The posture never
-  depends on the chosen profile — `full` is not "more dangerous",
-  only "more present".
-- **The aarch64 picture:** the arm slice carries the arch strategy
-  (x86 hosted builds, local arm builds on Apple Silicon).
-  `redteam-ai`/`full` aarch64 rows land with the KA-36 slice-2 sweep.
-  Check the release's own artefact table before planning an arm lab.
+- **Data packs sit outside the choice:** wordlists, SDR and
+  other corpora sit in opt-in `kailash-data.*` derivations. The
+  build keeps them out of every default image, so no profile choice
+  can pull them in. See
+  [Refresh wordlists and data packs](../admin/data-packs.html).
+- **Safety does not change by profile:** the double-key
+  lab-mode gate and the `requires-target` refusals come with the
+  base system. The manifest rows and the base safety module set
+  them. The posture never depends on the chosen profile — `full` is
+  not "more dangerous", only "more present".
+- **The aarch64 picture:** x86 images use hosted CI builds, and the
+  arm builds run locally on Apple Silicon. The `redteam-ai` and
+  `full` aarch64 rows do not ship yet. Check the release's own
+  artefact table before you plan an arm lab.
 - **`headless-agent` grows:** the qcow2 budget is the boot-time floor.
   The store grows as the agent enables categories and rebuilds.
   Budget the host disk, not only the download.
@@ -98,17 +98,17 @@ Expected output shape (one row per profile, TAB-separated):
 ## See also
 
 - [Boot a verified release image](first-image.html) — the download +
-  verification walk for the picked image
+  verification walk for the picked image.
 - [First profile and first run](first-profile.html) — the on-system
-  confirmation side of the same decision
+  confirmation side of the same decision.
 - [Enable the first category](first-category.html) — grow beyond the
-  image's default set
+  image's default set.
 - [Refresh wordlists and data packs](../admin/data-packs.html) — the
-  opt-in data lane no profile carries
+  opt-in data lane no profile carries.
 - Guide profiles chapter:
-  <https://docs.kailash.tools/admin/profiles.html>
+  <https://docs.kailash.tools/admin/profiles.html>.
 - The image matrix + budgets (canonical):
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/images.md>
+  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/images.md>.
 
 ---
 
