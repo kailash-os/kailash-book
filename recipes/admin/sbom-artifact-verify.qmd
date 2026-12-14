@@ -124,8 +124,7 @@ What success looks like:
   closure. So the flake lock itself is the authoritative "what
   tools" record. The SBOM is its portable, standard rendering for
   consumers outside Nix. Both views describe the same build; keep
-  them in one story. Both views describe the
-  same build; keep them in one story.
+  them in one story.
 - **Where this sits in the project's own gates:** the release-cut
   checklist records `gh attestation verify ... PASS` per shipped
   artefact on every cut — the maintainer practice and the recipe

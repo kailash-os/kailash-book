@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tool | `maestro` (D-5; upstream agentic-threat-modeling/MAESTRO) — the pre-#210 worksheet/visualiser pack rows were phantom-upstream (removed; is recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
+| Tool | `maestro` (D-5; upstream agentic-threat-modeling/MAESTRO) — the pre-#210 worksheet/visualiser pack rows were phantom-upstream (removed; names are recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
 | Section | Administrator |
 | Level | medium |
 | Time | ~60 min (a real session) |

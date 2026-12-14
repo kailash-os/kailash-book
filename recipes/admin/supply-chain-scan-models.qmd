@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tool | `guarddog` + `picklescan` + `modelscan` (all A-4, `safe`) — the pre-#210 inspector-quartet rows were phantom-upstream (removed; is recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
+| Tool | `guarddog` + `picklescan` + `modelscan` (all A-4, `safe`) — the pre-#210 inspector-quartet rows were phantom-upstream (removed; names are recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
 | Section | Administrator |
 | Level | medium |
 | Time | ~30 min per intake batch |
@@ -151,9 +151,6 @@ loader-side mitigation, not an intake guarantee.
   `safety.level: safe`. The guide's safety-classes table reads the
   class as self-contained, no live firing. The trio cites ATLAS
   AML.T0010 + AML.T0011. OWASP: LLM04 (2026 epoch)
-  / LLM03 (v2).
-  file-local analysis. The rows map the risk in the abstract: the
-  trio cites ATLAS AML.T0010 + AML.T0011. OWASP: LLM04 (2026 epoch)
   / LLM03 (v2). The chat-template injection vector is the
   pre-#170-inspector-row's named vector. The vector is real
   (llama.cpp constants), and the removed tool's mapping carried it.
