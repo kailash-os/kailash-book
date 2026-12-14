@@ -1,5 +1,5 @@
 ---
-title: "Recipe: ride a release without breaking pinned tooling"
+title: "Recipe: update a release without breaking pinned tooling"
 toc-title: Recipe
 ---
 
@@ -16,10 +16,10 @@ toc-title: Recipe
 ## Problem
 
 A Kailash installation never updates anything in the background — no
-package re-links, no tool moves, no lock drift. The other side: the
-operator wants a newer release only deliberately. The update carries
-no surprise breakage. The operator names what moved before the
-switch. The documentation keeps pace with the pins it describes.
+package re-links, no tool moves, no lock drift. A newer release
+arrives only as a deliberate operator move. The update carries no
+surprise breakage. The operator names what moved before the switch.
+The documentation keeps pace with the pins it describes.
 
 ## Solution
 
@@ -49,16 +49,16 @@ kailash manifest validate
 What success looks like:
 
 - the diff-closures step names the versions that moved
-  (up/down/changed) BEFORE anything switches
-- no surprise rides the apply step
+  (up/down/changed) before anything switches.
+- the apply step carries no surprise.
 - `nixos-rebuild switch` completes. The boot entry for the previous
-  generation remains — rollback is a reboot away
-- `kailash manifest validate` is green after the switch
+  generation remains — rollback is a reboot away.
+- `kailash manifest validate` is green after the switch.
 - the release naming holds: `2026.01` → staged `2026.02-alpha.1` →
-  `2026.02` GA
-- a material same-month re-cut is dotted `2026.01.1`
-- a staged cut carries the suffix honestly (`git tag -v` shows it),
-  and the bare name stays reserved for GA
+  `2026.02` GA.
+- a material same-month re-cut is dotted `2026.01.1`.
+- a staged cut carries the suffix (`git tag -v` shows it), and the
+  bare name stays reserved for GA.
 
 ## Discussion
 
@@ -66,16 +66,16 @@ What success looks like:
   between releases. A system pinned to last month's lock keeps
   rebuilding it reproducibly, until its operator deliberately pulls
   a newer one. A build against the same lock reproduces the
-  identical tool set. That is why "the version" is a fact, not an
+  identical tool set. So "the version" is a fact, not an
   impression.
 - **Two ways to move forward:** rebuild against a newer lock at the
-  operator's own cadence, or adopt a released lock bump as-is.
+  operator's own cadence. Or adopt a released lock bump as-is.
   Either way the move is a review, not a countdown.
-- **Documentation rides the pin:** every guide man-page carries the
-  exact pinned version it was written against, and every recipe here
+- **Documentation moves with the pin:** every guide man-page carries
+  the exact pinned version it was written against. Every recipe here
   carries a provenance footer. A moving pin without a regeneration
-  is a red-regenerate event, enforced by CI (the guide's gate; the
-  book's gate lane mirrors it) — the docs never silently disagree
+  is a red-regenerate event, enforced by CI. The guide's gate and
+  the book's gate lane mirror it; the docs never silently disagree
   with the system.
 - **Fast-moving tools:** pins are re-checked on class-based cadences
   (weekly fast-moving, fortnightly steady, nixpkgs monthly). A
@@ -87,14 +87,15 @@ What success looks like:
 
 ## See also
 
-- Guide updates chapter (this recipe's source of truth):
-  <https://docs.kailash.tools/admin/updates.html>
-- Release model + the staged ladder:
-  <https://docs.kailash.tools/governance/release-model.html> ·
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/releases.md>
+- <https://docs.kailash.tools/admin/updates.html> — the guide's
+  updates chapter, this recipe's source of truth.
+- <https://docs.kailash.tools/governance/release-model.html> — the
+  release model + the staged ladder.
+- <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/releases.md>
+  — the releases chapter record.
 - [Refresh wordlists and data packs](data-packs.html) — the
-  data-pack half of the same discipline
-- [Recipe directory](../directory.html)
+  data-pack half of the same discipline.
+- [Recipe directory](../directory.html).
 
 ---
 

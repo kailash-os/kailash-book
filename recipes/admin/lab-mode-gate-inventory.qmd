@@ -16,15 +16,16 @@ toc-title: Recipe
 ## Problem
 
 The host is run, or inherited. The safety inventory needs stating as
-fact, not folklore. The fact: exactly which tools in this closure are
-exp-classified, and therefore gated. The manifest at the verified
-revision carries 4 `safety.level: exp` rows (hexstrike-ai, kailash-mcp,
-mcp-kali-server, mcpoison — post-os#210). The pre-purge 26 counted
-phantom rows, removed via
-[kailash-os#210](https://github.com/kailash-os/kailash-os/issues/210). The number that matters sits on THIS
-host — the closure's gate-state record. The two numbers must agree.
-See both sets directly. Cross-check them with the landed CLI. Know
-which instrument guarantees the agreement.
+fact, not folklore. The fact: exactly which tools in this closure
+are exp-classified, and therefore gated. The manifest at the
+verified revision carries 4 `safety.level: exp` rows (hexstrike-ai,
+kailash-mcp, mcp-kali-server, mcpoison — post-os#210). The pre-purge
+26 counted phantom rows, removed via
+[kailash-os#210](https://github.com/kailash-os/kailash-os/issues/210).
+The number that matters sits on THIS host — the closure's gate-state
+record. The two numbers must agree. See both sets directly.
+Cross-check them with the landed CLI. Learn which instrument
+guarantees the agreement.
 
 ## Solution
 
@@ -80,15 +81,15 @@ manifest validate: <green verdict line — the loader's self-inventory>
 
 What success looks like:
 
-- the state file parses
-- its wrapped-id count and the closure's exp-row count agree (26 exp
-  rows at the manifest verified for this recipe)
-- recount on the host's own revision; the number moves with manifest
-  PRs
-- every wrapped id's `kailash info` reads `safety: exp`
-- `kailash manifest validate` is green
+- the state file parses.
+- its wrapped-id count and the closure's exp-row count agree (26
+  exp rows at the manifest verified for this recipe).
+- recount on the host's own revision; the number moves with
+  manifest PRs.
+- every wrapped id's `kailash info` reads `safety: exp`.
+- `kailash manifest validate` is green.
 - on a lab-off host, the shell key alone is still refused. The host
-  key half of the double-key gate is doing real work
+  key half of the double-key gate is doing real work.
 
 ## Discussion
 
@@ -97,20 +98,20 @@ What success looks like:
   hand-copy). The closure's `wrapped-exp-tools.json` is what the gate
   committed on this host. The parity validator
   (`tools/safety-exp-wrap.py`) proves set-equality. Its method: an
-  independent PyYAML parse of the manifest, a coverage requirement
-  (wrapper set covers every exp row), and a per-wrap behavioural
-  probe. The negative case (a deliberately broken fixture refused)
-  is proven in CI by construction.
+  independent PyYAML parse of the manifest, a coverage requirement,
+  and a per-wrap behavioural probe. The coverage rule: the wrapper
+  set covers every exp row. The negative case (a deliberately
+  broken fixture refused) is proven in CI by construction.
 - **What the CLI can and cannot filter.** The landed slice is
-  `list`/`search`/`info`/`profile list`/`manifest validate`; there is
-  no `--safety exp` filter, so the cross-check is the per-id `info`
-  loop (wrapper set ⊆ exp rows), and the parity validator's CI run
-  owns the reverse direction (exp rows ⊆ wrapper set). Together they
-  state equality; neither direction alone does. A safety-filtered
-  `kailash list` is a reasonable CLI ask — track it on the OS repo's
-  CLI lane. Do not script around the contract.
+  `list`/`search`/`info`/`profile list`/`manifest validate`. There
+  is no `--safety exp` filter. So the cross-check is the per-id
+  `info` loop (wrapper set ⊆ exp rows). The parity validator's CI
+  run covers the reverse direction (exp rows ⊆ wrapper set).
+  Together they state equality; neither direction alone does. A
+  safety-filtered `kailash list` is a reasonable CLI ask — track it
+  on the OS repo's CLI lane. Do not script around the contract.
 - **Census caveat.** 26 is the verified-at revision's count, not a
-  constant: every manifest PR that adds or de-exp's a row moves it.
+  constant. Every manifest PR that adds or de-exp's a row moves it.
   The recipe's job is the method (state file + per-id manifest
   cross-check + validator), not a memorised number.
 - **Inventory is read-only.** Enumerating exp ids grants nothing.
@@ -121,15 +122,16 @@ What success looks like:
 ## See also
 
 - [Gate lab-mode and exp-classified tools](lab-mode-gating.html) —
-  the double-key walk this inventory audits
-- Safety classes chapter:
-  <https://docs.kailash.tools/governance/safety-classes.html>
-- The gate contract in the spec (§9.2 safety defaults, §4.3
-  one-package-set-per-tool contexts):
+  the double-key walk this inventory audits.
+- <https://docs.kailash.tools/governance/safety-classes.html> — the
+  safety classes chapter.
+- The gate contract in the spec (section 9.2, safety defaults;
+  section 4.3, one-package-set-per-tool contexts):
   <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>
-- The manifest rows (single source of truth):
-  <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
-- [Recipe directory](../directory.html)
+  — the spec.
+- <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
+  — the manifest rows (single source of truth).
+- [Recipe directory](../directory.html).
 
 ---
 

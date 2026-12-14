@@ -15,17 +15,16 @@ toc-title: Recipe
 ## Problem
 
 A vendor supplying GenAI components makes claims the review cannot
-take at
-face value — model provenance, training-data posture, subprocessor
-list, incident history. The review frameworks are REAL
-and published (ISO/IEC 42001, NIST AI RMF, the EU AI Act's obligations).
-But **Kailash ships no governance template pack** — the pre-#210 D-6
-rows (the governance template-pack family) were phantom-origin
-template packs (no real upstream anywhere) and the os#210 audit
-removed them
-([os#210](https://github.com/kailash-os/kailash-os/issues/210); the
-four names ride the registry there). The task: run the review NOW,
-honestly, with the framework documents as the checklist source.
+take at face value. The list: model provenance, training-data
+posture, the subprocessor list, incident history. The review frameworks are real
+and published (ISO/IEC 42001, NIST AI RMF, the EU AI Act's
+obligations). But **Kailash ships no governance template pack**. The
+pre-#210 D-6 rows (the governance template-pack family) were
+phantom-origin template packs with no real upstream anywhere. The
+os#210 audit removed them
+([os#210](https://github.com/kailash-os/kailash-os/issues/210)). The
+four names are in the registry there. The task: run the review now,
+with the framework documents as the checklist source.
 
 ## Solution
 
@@ -40,8 +39,8 @@ review is the lab's document discipline, not tooling:
 #    against (read requirement text from the published standard —
 #    ISO/IEC 42001: AI Management System; NIST AI RMF 1.0 functions
 #    GOV/MAP/MEASURE/MANAGE; EU AI Act high-risk obligations per annex)
-# 3. For every claim the vendor cannot evidence: that is your finding
-#    list; tier findings by risk and own the follow-up
+# 3. For every claim the vendor cannot evidence: that is the finding
+#    list; tier the findings by risk and track each follow-up
 # 4. Record your review as a dated, versioned document (this book's
 #    no-invented-evidence rule, applied to governance): claim + source +
 #    date per row; never write "verified" where you read a claim
@@ -53,27 +52,26 @@ review is the lab's document discipline, not tooling:
 
 What success looks like:
 
-- every review row names its framework clause + the vendor's evidence
-  (or its absence — also evidence)
+- every review row names its framework clause and the vendor's
+  evidence. Absence is evidence too.
 - the four citation components: framework + clause, vendor artefact,
-  reviewer, date
-- nothing in the review claims compliance — reviews FIND, auditors
-  attest
+  reviewer, date.
+- nothing in the review claims compliance. Reviews find; auditors
+  attest.
 
 ## Discussion
 
-- **Why no pack exists yet:** building a checklist pack for AI Act /
-  AI RMF / 42001 review is exactly the work the registry's
-  rebuild contract covers — the names are parked, not deleted
+- **Why no pack exists yet:** a checklist pack for AI Act / AI RMF
+  / 42001 review is the rebuild contract's work. The names
+  are parked, not deleted
   ([os#210](https://github.com/kailash-os/kailash-os/issues/210)).
 - **The framework texts are the checklist source of truth:** read
-  them from the published upstreams; a template pack (when one is
-  built) renders views of THEM, never replaces them.
+  them from the published upstreams. A template pack, when one is
+  built, renders views of them; it never replaces them.
 - **Pair the review with the technical evidence chain:**
   [Evidence for a standards-mapped control statement](standards-evidence.html)
-  produces tool-run-backed evidence that the governance findings can
-  cite — regulation asks for control evidence; the lab's runs provide
-  it.
+  produces tool-run-backed evidence. Governance findings can cite it.
+  Regulation asks for control evidence; the lab's runs provide it.
 
 ## See also
 

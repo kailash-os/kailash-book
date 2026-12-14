@@ -18,10 +18,10 @@ toc-title: Recipe
 A release artefact sits on the lab disk. It may be a Kailash ISO or
 qcow2, or any software the lab is about to run. "It downloaded" is
 not a claim the assessment can stand behind. Before it boots, three
-provably-checked statements matter. WHAT is inside it (an SBOM).
-WHERE/HOW it was built (signed provenance). The bytes on disk are the
-bytes the project shipped (the whole-file identity check). Kailash
-ships the D-4 tooling; it makes every statement possible.
+provably-checked statements matter. What is inside it (an SBOM).
+Where and how it was built (signed provenance). The bytes on disk
+are the bytes the project shipped (the whole-file identity check). Kailash ships the D-4 tooling, and it can state
+all three.
 
 ## Solution
 
@@ -31,7 +31,7 @@ artefacts. Both start the same way — identity first:
 
 ```bash
 # ---------- CHAIN A: a downloaded kailash release artefact ----------
-# 1. Whole-file identity (THE authority — the release's SHA256SUMS sheet)
+# 1. Whole-file identity (the release's SHA256SUMS sheet)
 sha256sum -c SHA256SUMS
 
 # 2. Signed build provenance (SLSA v1.0 predicate; + the SPDX SBOM
@@ -82,13 +82,13 @@ $ grype sbom:art.cdx.json
 
 What success looks like:
 
-- every chain-A step passes: OK digest, attestation verified over the
-  repo identity, and a good tag signature
-- the generated SBOM parses clean under `cyclonedx-cli validate`
-- grype's verdict runs against the host's OWN generated SBOM
-  (provenance from evidence, not from trust)
-- the host's `syft`/`cdxgen` documents record tool versions in their
-  metadata. Name them when citing the SBOM
+- every chain-A step passes: OK digest, attestation verified over
+  the repo identity, and a good tag signature.
+- the generated SBOM parses clean under `cyclonedx-cli validate`.
+- grype's verdict runs against the host's own generated SBOM
+  (provenance from evidence, not from trust).
+- the host's `syft`/`cdxgen` documents record tool versions in
+  their metadata. Name them when citing the SBOM.
 
 ## Discussion
 
@@ -99,58 +99,63 @@ What success looks like:
   predicate). Kailash's KA-48 slice attaches one per published
   artefact alongside the SPDX SBOM. The SBOM is content (what
   packages/components are inside). Any one alone leaves a gap: a
-  digest without provenance is an unsigned claim. Provenance without
-  an SBOM says nothing about what is IN the thing.
+  digest without provenance is an unsigned claim. Provenance
+  without an SBOM says nothing about what is inside.
 - **Standards, nameable precisely:** provenance predicates are
   in-toto attestations of type `https://slsa.dev/provenance/v1`
-  (SLSA v1.0's
+(SLSA v1.0's
   build-provenance statement). Verification follows GitHub's
   `gh attestation verify` contract, with JSONL export for offline/OIG
   review. SBOMs come in two dialects here: CycloneDX (JSON) and SPDX
   (JSON). `cyclonedx-cli`
-  validates/diffs/merges CycloneDX, and the AI-BOM rides it. NIST-style
+  validates/diffs/merges CycloneDX, and cdxgen's aibom flow emits
+  the AI-BOM. NIST-style
   minimum-elements compliance usually names SPDX/NTIA. `syft` and
   `cdxgen` both emit either dialect. Kailash's own release SBOM
   attestation is the SPDX one. Downstream evidence gathering should
   generate BOTH and cite each where it fits.
-- **Why grype over the SBOM and not over the image:** scanning the
-  generated SBOM keeps the evidence chain in one place — the document
-  the run is about to file is the document that was scanned. (grype
-  happily takes images too; the sbom: route makes the record
-  reproducible.)
+- **Why grype over the SBOM, not the image:** the document about to
+  be filed is the document that was scanned. Scanning the generated
+  SBOM keeps the evidence chain in one place. grype takes images
+  too; the sbom: route makes the record reproducible.
 - **Nix caveat that shapes the SBOM's meaning:** a NixOS closure's
   packages are store paths, not a runtime filesystem tree. SBOM
   statements about a kailash image are statements about a declared
-  closure. So the flake lock itself is the authoritative
-  "what tools" record, and the SBOM is the portable, standard
-  rendering of it for consumers outside Nix. Both views describe the
+  closure. So the flake lock itself is the authoritative "what
+  tools" record. The SBOM is its portable, standard rendering for
+  consumers outside Nix. Both views describe the same build; keep
+  them in one story. Both views describe the
   same build; keep them in one story.
-- **Where this rides in the project's own gates:** the release-cut
+- **Where this sits in the project's own gates:** the release-cut
   checklist records `gh attestation verify ... PASS` per shipped
-  artefact on every cut — the maintainer practice and the recipe are
-  the same command. The attestations are made BY the release pipeline
-  (actions/attest, SLSA v1.0 + SPDX per artefact); this recipe makes
-  the lab the able counterparty of those records.
+  artefact on every cut — the maintainer practice and the recipe
+  are the same command. The release pipeline (actions/attest) makes
+  the attestations, SLSA v1.0 + SPDX per artefact. This recipe lets
+  the lab check those records on equal terms.
 - **Not a scanner substitute:** grype's verdicts are point-in-time
-  vulnerability facts about the SBOM's components. Provenance proves
-  the build. The SBOM proves the content. Grype proves no KNOWN CVE in
-  that content today. Keep all three claims distinct when reporting.
+  vulnerability facts about the SBOM's components. Provenance
+  proves the build. The SBOM proves the content. Grype proves no
+  known CVE in that content today. Keep all three claims distinct
+  when reporting.
 
 ## See also
 
 - [Boot a verified release image](../getting-started/first-image.html) —
-  chain A's neighbour (chunked assets + tag verification)
+  chain A's neighbour (chunked assets + tag verification).
 - [Sign and verify model artefacts](model-signing.html) — the
-  model-side of the same trust chain
-- The D-4 rows (all of these tools are manifest-listed, d-04, safe)
-  in the single source of truth:
-  <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
-- SLSA v1.0 provenance predicate:
-  <https://slsa.dev/provenance/v1> · `gh attestation verify` reference:
-  <https://cli.github.com/manual/gh_attestation_verify>
-- Anchore Syft docs: <https://oss.anchore.com/docs/guides/sbom/getting-started/>
-  · Grype: <https://oss.anchore.com/docs/guides/vulnerability/getting-started/>
-- [Recipe directory](../directory.html)
+  model-side of the same trust chain.
+- <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
+  — the D-4 rows in the single source of truth (all of these tools
+  are manifest-listed, d-04, safe).
+- <https://slsa.dev/provenance/v1> — the SLSA v1.0 provenance
+  predicate.
+- <https://cli.github.com/manual/gh_attestation_verify> — the `gh
+  attestation verify` reference.
+- <https://oss.anchore.com/docs/guides/sbom/getting-started/> —
+  the Anchore Syft docs.
+- <https://oss.anchore.com/docs/guides/vulnerability/getting-started/>
+  — the Grype docs.
+- [Recipe directory](../directory.html).
 
 ---
 

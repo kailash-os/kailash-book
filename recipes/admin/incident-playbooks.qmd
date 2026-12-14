@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tool | chainsaw · hayabusa · sigma-cli (the pre-#210 playbook-pack row was phantom-origin — removed; name rides the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
+| Tool | chainsaw · hayabusa · sigma-cli (the pre-#210 playbook-pack row was phantom-origin — removed; is recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
 | Section | Administrator |
 | Level | medium |
 | Time | ~60 min (a tabletop + tool pass) |
@@ -15,10 +15,10 @@ toc-title: Recipe
 
 ## Problem
 
-An AI incident is coming, and the team's IR muscle is classically
-shaped. It knows ransomware, not a poisoned MCP tool in the agent's
-context, or a model checkpoint that "went wrong" mid-week. The task:
-a REHEARSAL, not a template download. Run a scenario end-to-end:
+An AI incident is coming, and the team's classical IR practice is
+strong on ransomware. It is weak on a poisoned MCP tool in the
+agent's context, or a model checkpoint that "went wrong" mid-week.
+The task: a rehearsal, not a template download. Run a scenario end-to-end:
 trigger, detection, triage decision, containment, rollback, evidence.
 The run uses real detection tooling (the C-9 forensics rows) and the
 AI-side
@@ -66,8 +66,8 @@ hayabusa dfir-timeline -d <evtx-or-log-dir>/ -o <timeline>.csv
 sudo nixos-rebuild switch    # the posture you want post-containment
 #    e.g. flip a service's lab-reachable posture closed; or rollback the
 #    whole host (generations are one boot away — the update recipes'
-#    rollback posture). A playbook that assumes imperative patching is
-#    the finding: on Kailash containment IS a config change.
+#    rollback posture). A playbook that assumes imperative patching
+#    is the finding: on Kailash, containment is a config change.
 
 # 6. Evidence leg: name the tag, capture outputs, keep the chain:
 kailash manifest validate    # the system state you are attesting
@@ -93,73 +93,78 @@ divergences: <n>  (stage -> what the runbook assumed -> what the lab did)
 
 What success looks like:
 
-- every runbook stage names its people and its actual commands (the
-  playbook's stages exist to be FILLED with the lab system's facts)
-- the detection leg found the scenario's marker in a real log corpus —
-  with the converted Sigma rule the lab wrote, not only stock rules
-- the timelined events order the incident story coherently (trigger →
-  actions → blast radius)
-- otherwise the logging story itself is a divergence finding
-- containment was achieved declaratively and the evidence chain names
-  the release tag, tool pins and verbatim outputs
-- the divergence record exists and went to the tracker
+- every runbook stage names its people and its actual commands. The
+  playbook's stages exist to be filled with the lab system's
+  facts.
+- the detection leg found the scenario's marker in a real log
+  corpus. It fired with the converted Sigma rule the lab wrote, not
+  only stock rules.
+- the timelined events order the incident story coherently (trigger
+  → actions → blast radius).
+- otherwise the logging story itself is a divergence finding.
+- containment was achieved declaratively, and the evidence chain
+  names the release tag, tool pins and verbatim outputs.
+- the divergence record exists and went to the tracker.
 
 ## Discussion
 
-- **Why the two packs are one recipe:** the incident-playbook pack
-  (d-05-primary, c-09 secondary — the manifest itself records the
-  linkage) carries the AI-specific runbook CONTENT; the C-9 rows carry
-  the detection instrument the runbooks assume exists
-  (chainsaw/hayabusa hunt SIGMA-shaped detections; sigma-cli writes the
-  rules into that ecosystem). A rehearsal that runs only the papers
-  fails exactly where real IR fails — at the tooling handoff.
+- **Why the two packs are one recipe:** the manifest records the
+  linkage itself (d-05-primary, c-09 secondary). The
+  incident-playbook pack carries the AI-specific runbook content.
+  The C-9 rows carry the detection instrument the runbooks assume
+  exists. The tool set: chainsaw/hayabusa hunt SIGMA-shaped
+  detections; sigma-cli writes the rules into that ecosystem. A rehearsal that runs only the
+  papers fails exactly where real IR fails — at the tooling
+  handoff.
 - **The manifest's cross-ref is the design statement:** the playbook
-  pack's row carries `secondary_categories: [c-09-forensics-ir-reporting]`
-  — the AI incident runbooks are CLASSIFIED as living next to the
-  classic forensic/IR kit, not in a separate silo. The recipe makes
-  that linkage physical: same rehearsal, same corpus, same rule format.
+  pack's row carries `secondary_categories: [c-09-forensics-ir-reporting]`.
+  The AI incident runbooks are classified as living next to the
+  classic forensic/IR kit, not in a separate silo. The recipe works
+  that linkage: same rehearsal, same corpus, same rule format.
 - **Sigma rules are the interoperability layer:** write the AI
-  incident's detections in Sigma, and convert per-backend
-  (Splunk / Loki / whatever the SIEM is). The AI detections stay
-  portable rather than SIEM-locked, and the chainsaw/hayabusa
-  ecosystem consumes the same rules the stock repos use.
+  incident's detections in Sigma. Convert per-backend (Splunk /
+  Loki / whatever the SIEM is). The AI detections stay
+  portable rather than SIEM-locked. The chainsaw/hayabusa ecosystem
+  consumes the same rules the stock repos use.
 - **AI incidents break classic IR at three specific stages** — triage
   (is this model behaviour a compromise or a prompt?). Containment
   (pull the model? the agent tool? the API key?). Rollback (which
-  checkpoint is CLEAN — exactly the D-4 recipes' signed-model
+  checkpoint is clean — exactly the D-4 recipes' signed-model
   discipline). The pack's runbooks exist for those three stages;
   the classic tooling covers detection/evidence. Rehearse the joins.
 - **Rollback-as-config-change is the unfair advantage:** on Kailash,
   containment is `nixos-rebuild` (declared posture, reproducible),
   and system generations give point-in-time recovery. The runbooks
-  should SAY that, because generic IR scripts assume imperative
+  should say that, because generic IR scripts assume imperative
   hotfixes that would violate the declarative discipline. The
   generation-rollback story lives with
-  [Ride a release without breaking pinned tooling](updates.html).
-- **The no-invented-evidence rule is an IR rule:** an exercise report
-  that claims "detection fired" with no output behind it is worse than
-  no report — it launders a gap. Keep the verbatim hunt/timeline
-  outputs, or record ATTEMPTED and file the gap.
+  [Update a release without breaking pinned tooling](updates.html).
+- **No invented evidence in IR:** a "detection
+  fired" report with no output behind it is worse than no report. It hides a gap. Keep the verbatim
+  hunt/timeline outputs, or record ATTEMPTED and file the gap.
 - **Licence note on detection content:** Sigma rule corpora carry
-  their own licences (the Detection Rule License for SigmaHQ's packs)
-  separate from tool licences. As with every Kailash data row, check
-  each redistributed detection before the redistribution.
+  their own licences, separate from tool licences. The Detection
+  Rule License governs SigmaHQ's packs. As with every Kailash data
+  row, check each redistributed detection before the redistribution.
 
 ## See also
 
 - [Run an AI threat-model session with the D-5
   pack](threat-model-worksheet.html) — the same pack section, model
-  first; this recipe is its after-action sibling
-- [Ride a release without breaking pinned tooling](updates.html) —
-  the generation-rollback posture the containment leg assumes
+  first. This recipe is its after-action sibling.
+- [Update a release without breaking pinned tooling](updates.html) —
+  the generation-rollback posture the containment leg assumes.
 - [Attack the platform, then verify](../attack-defence/attack-then-verify.html)
-  — the --record evidence discipline for the AI-side trigger
-- Chainsaw upstream: <https://github.com/WithSecureLabs/chainsaw> ·
-  Hayabusa commands: <https://yamato-security.github.io/hayabusa/commands/> ·
-  Sigma CLI: <https://sigmahq.io/docs/guide/getting-started.html>
+  — the --record evidence discipline for the AI-side trigger.
+- Chainsaw upstream:
+  <https://github.com/WithSecureLabs/chainsaw>.
+  Hayabusa commands:
+  <https://yamato-security.github.io/hayabusa/commands/>.
+  Sigma CLI:
+  <https://sigmahq.io/docs/guide/getting-started.html>.
 - The d-05 + c-09 manifest rows (source of truth):
-  <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
-- [Recipe directory](../directory.html)
+  <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>.
+- [Recipe directory](../directory.html).
 
 ---
 

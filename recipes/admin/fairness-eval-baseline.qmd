@@ -16,16 +16,17 @@ toc-title: Recipe
 
 A model is deployed, and somebody upstream asks the assurance
 question. The questions: is it fair, is it robust, and can the
-operator show the numbers the record will be compared against later?
-Without a recorded baseline there is no regression to detect. There
-is no evidence to hand an auditor. There is no way to tell drift from
+operator show the numbers. The record will be compared against them
+later. Without a
+recorded baseline there is no regression to detect. There is no
+evidence to hand an auditor. There is no way to tell drift from
 noise. The manifest dedicates Layer DEFENCE's
 d-03-assurance-evals-benchmarks to exactly this stack. The stack:
 lm-eval-harness
 (the standard few-shot benchmark runner), deepeval (unit-test-style
-LLM metrics), robustbench (standardized adversarial robustness), giskard
-(eval/scan for LLM agents), fairlearn and aif360 (fairness metrics and
-mitigation) — and d-07 is where the results must land as
+LLM metrics), robustbench (standardized adversarial robustness).
+Also giskard (eval/scan for LLM agents), fairlearn and aif360
+(fairness metrics and mitigation). The results must land in d-07 as
 standards evidence.
 
 ## Solution
@@ -96,10 +97,10 @@ baseline record (JSON):
 }
 ```
 
-The threshold policy is the part that makes a baseline actionable. It
-is declared, per metric, in the record itself: a floor value, and the
-action on breach (`block-release`, `open-review`, `investigate`).
-Breach testing is then mechanical:
+The threshold policy is the part that makes a baseline actionable.
+It is declared, per metric, in the record itself: a floor value,
+and the action on breach (`block-release`, `open-review`,
+`investigate`). Breach testing is then mechanical:
 
 ```bash
 # every subsequent window re-runs the SAME commands under the SAME
@@ -109,90 +110,92 @@ Breach testing is then mechanical:
 
 ## Discussion
 
-- **Metrics choice is a decision, not a default.** Fairlearn's own
-  guidance notes common fairness metrics (demographic parity,
-  equalized odds, the four-fifths rule) carry assumptions and
-  construct-validity questions — the choice is a domain decision to
-  be documented, not picked by convention. The practical shape:
+- **Metrics choice is a decision, not a default:** common fairness
+  metrics carry assumptions and construct-validity questions. The
+  examples: demographic parity, equalized odds, the four-fifths
+  rule. Fairlearn's own guidance says so. The choice is a documented
+  domain decision; convention does not pick it. The practical shape:
   name the sensitive feature(s), pick the constraint family, record
-  WHY in the baseline file. MetricFrame gives per-group
-  decomposition of any sklearn metric; AIF360 adds the
-  dataset-level metrics and the mitigation algorithms when the
-  baseline fails its floor. Fairness runs are import-shaped (both
-  are libraries, not CLIs) — the recipe's commands are the
-  invocation context, the libraries' APIs are the surface.
+  why in the baseline file. MetricFrame gives per-group
+  decomposition of any sklearn metric. AIF360 adds dataset-level
+  metrics and the mitigation algorithms for a baseline that fails
+  its floor. Fairness runs are import-shaped: both are libraries,
+  not CLIs. The recipe's commands are the invocation context; the
+  libraries' APIs are the surface.
 - **Robustness baselines belong to a threat model, not a feeling:**
   robustbench standardises dataset + threat model (Linf / L2 /
-  corruptions) + model zoo; a number without those three names is
+  corruptions) + model zoo. A number without those three names is
   not comparable to anything, least of all to next quarter's run.
-  For vision-class deployments this is the standard; for LLM-class
+  For vision-class deployments this is the standard. For LLM-class
   deployments the robustness question moves to the harness/scan
-  rows (lm-eval adversarial task families, deepeval/red-team style
+  rows (lm-eval adversarial task families, deepeval/red-team
   suites, giskard's vulnerability scan).
 - **The LLM half of the assurance picture:** lm-eval-harness gives
   the public, comparable few-shot benchmark surface (`--tasks`,
-  `--model_args pretrained=…,revision=…` — the revision flag is how
-  the run pins WHICH checkpoint it measured); deepeval wraps LLM
-  metrics
-  as pytest tests (`deepeval test run`, `assert_test` with metric
-  instances — bias among the metric families the manifest maps);
-  giskard's v3 surface is the async agent-level
-  `vulnerability_scan`/`quality_scan` pair (v2's `giskard.scan` API
-  remains available but unmaintained — pin-era note recorded in the
-  provenance footer).
-- **How it feeds standards evidence (d-07):** d-07 has NO landed
-  tooling — the verifier CLI + toolkit packs were phantom-upstream
-  rows removed by the os#210 audit
+  `--model_args pretrained=…,revision=…`). The revision flag is how
+  the run pins which checkpoint it measured. deepeval wraps LLM
+  metrics as pytest tests (`deepeval test run`, `assert_test` with
+  metric instances). Bias sits among the metric families the
+  manifest maps. giskard's v3 surface is the async agent-level
+  `vulnerability_scan`/`quality_scan` pair. v2's `giskard.scan` API
+  remains available but unmaintained — the pin-era note is recorded
+  in the provenance footer.
+- **Feeding standards evidence (d-07):** d-07 has no landed
+  tooling. The verifier CLI + toolkit packs were phantom-upstream
+  rows, removed by the os#210 audit
   ([os#210](https://github.com/kailash-os/kailash-os/issues/210)).
   Standards evidence is assembled today from run records + the
   published standards
-  ([the evidence recipe](standards-evidence.html)). The contract this
-  recipe feeds: the baseline record's `evidence_ref` names the
+  ([the evidence recipe](standards-evidence.html)). The contract
+  this recipe feeds: the baseline record's `evidence_ref` names the
   standard + level the record
   supports. The verifier then renders the matrix, and the record
-  IS the per-tool evidence — no re-narration, no hand-written audit
-  story. Until the verifier lands, the record plus the manifest
-  citations is the explicit PENDING state, pointed at the d-07 rows.
+  then carries the per-tool evidence — no re-narration, no
+  hand-written audit story. Until the verifier lands, the record
+  plus the manifest citations is the explicit PENDING state, pointed
+  at the d-07 rows.
 - **All six rows are `safe`:** every D-3 row carries
-  `safety.level: safe` — no live firing; the scan/eval targets are
-  the lab's own model endpoint or the bench suite's own data. What is
-  NOT free is the provider key for judge-style metrics. It lives at
-  `~/.config/kailash/keys/` per the OS secrets posture, never in the
-  store or the repo.
-- **Dataset revs are part of the evidence:** a benchmark number is a
-  fact only relative to the dataset revision it ran on — record the
-  rev (the same lock discipline the tool pins use) or the eventual
-  diff is ambiguous between model drift and data drift.
-- **When the baseline fails:** the threshold policy's `action` is the
-  pre-agreed answer. fairness floors breach → mitigation (fairlearn
-  reductions / aif360 algorithms) is the next recipe in this lane;
-  robustness floors breach → the A-5 attack stack (ART/foolbox-class)
-  is the diagnostic lane. Baseline → mitigation is a loop, not a
-  one-shot.
+  `safety.level: safe` — no live firing. The scan/eval targets are
+  the lab's own model endpoint or the bench suite's own data. The
+  provider key for judge-style metrics is the part that is not
+  free. It lives at `~/.config/kailash/keys/` per the OS secrets
+  posture, never in the store or the repo.
+- **Dataset revs are part of the evidence:** a benchmark number is
+  a fact only relative to its dataset revision. Record
+  the rev (the same lock discipline the tool pins use). With no rev
+  recorded, an eventual diff is ambiguous between model drift and
+  data drift.
+- **When the baseline fails:** the threshold policy's `action` is
+  the pre-agreed answer. A fairness-floor breach points to
+  mitigation (fairlearn reductions / aif360 algorithms) — the next
+  recipe in this lane. A robustness-floor breach points to the A-5
+  attack stack (ART/foolbox-class) as the diagnostic lane. Baseline
+  → mitigation is a loop, not a one-shot.
 
 ## See also
 
 - [Scan pulled model artefacts before they enter your
   lab](supply-chain-scan-models.html) — the intake half of the same
-  assurance posture (this recipe baselines what that one admits)
+  assurance posture. This recipe baselines what that one admits.
 - [Serve a local model for scanning](../ops/serve-a-model.html) —
-  the endpoint the eval stack drives
+  the endpoint the eval stack drives.
 - [Scan a self-hosted model for prompt-injection
   resistance](../scanning/garak-full-baseline.html) — the
-  attack-side scan whose results your baseline should anticipate
+  attack-side scan whose results your baseline should anticipate.
 - [Validate your injection detector against a real payload
   corpus](../attack-defence/injection-detector-validation.html) —
-  the detection-side half of the robustness picture
-- The guide's reference coverage (per-tool pages generate from the
-  manifest): <https://docs.kailash.tools/reference/coverage.html>
-- Upstream surfaces: lm-eval-harness
-  <https://github.com/EleutherAI/lm-evaluation-harness> · deepeval
-  <https://github.com/confident-ai/deepeval> · fairlearn
-  <https://github.com/fairlearn/fairlearn> (+ user guide
-  <https://fairlearn.org/main/user_guide/index.html>) · AIF360
-  <https://github.com/Trusted-AI/AIF360> · robustbench
-  <https://github.com/RobustBench/robustbench> · giskard
-  <https://github.com/Giskard-AI/giskard>
+  the detection-side half of the robustness picture.
+- <https://docs.kailash.tools/reference/coverage.html> — the
+  guide's reference coverage (per-tool pages generate from the
+  manifest).
+- Upstream: <https://github.com/EleutherAI/lm-evaluation-harness>
+  — lm-eval-harness. <https://github.com/confident-ai/deepeval> —
+  deepeval.
+- Upstream: <https://github.com/fairlearn/fairlearn> — fairlearn,
+  user guide at <https://fairlearn.org/main/user_guide/index.html>.
+- Upstream: <https://github.com/Trusted-AI/AIF360> — AIF360.
+  <https://github.com/RobustBench/robustbench> — robustbench.
+  <https://github.com/Giskard-AI/giskard> — giskard.
 - The d-7 tooling provenance (aspirational-only; phantom rows
   removed):
   [os#210](https://github.com/kailash-os/kailash-os/issues/210)
