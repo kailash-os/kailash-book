@@ -22,7 +22,7 @@ params:
 
 {{SOLUTION_WITH_REAL_COMMAND_SHAPES}}
 
-Expected output shape (abridged; shapes, not transcripts):
+Output shape (abridged; values as placeholders):
 
 ```
 {{EXPECTED_OUTPUT_SHAPE_WITH_PLACEHOLDERS}}
@@ -41,9 +41,9 @@ Expected output shape (abridged; shapes, not transcripts):
 
 ---
 
-**Recipe provenance (template behaviour).** Commands are real
-invocation shapes. Expected output is a shape with placeholders, never
-an invented transcript. An unfinished step renders as an explicit
+**Recipe provenance.** Commands use real invocation shapes. The
+expected output renders as a shape with placeholders, never as an
+invented transcript. An unfinished step renders as an explicit
 `PENDING` marker. The provenance footnote uses the guide's compact
 form:
 
