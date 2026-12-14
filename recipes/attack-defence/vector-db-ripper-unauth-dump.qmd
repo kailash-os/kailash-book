@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | plain curl probe legs over the vector-store HTTP APIs (A-7 pairing instrument) ↔ `qdrant` / `chromadb` / `weaviate` (O-3 rows) + hardening rows — the aspirational attack-tool name rides the os#210 registry |
+| Tools | plain curl probe legs over the vector-store HTTP APIs (A-7 pairing instrument) ↔ `qdrant` / `chromadb` / `weaviate` (O-3 rows) + hardening rows — the aspirational attack-tool name is recorded in the os#210 registry |
 | Section | Attack–defence pairs |
 | Level | medium |
 | Time | ~45 min (three boot postures + three probe sweeps + flips) |
@@ -29,29 +29,29 @@ schema and object dumps with vectors (`include=classification,vector`)
 under anonymous access. Upstream calls that posture "strongly
 discouraged except for development". The manifest maps the lane to
 OWASP LLM02 + LLM10 and the published ATLAS matrix. The pre-#210
-paired attack row rode the same mapping (phantom-upstream, removed —
+paired attack row carried the same mapping (phantom-upstream, removed —
 os#210). The kailash posture differs per store. The NixOS
 `services.qdrant` module already binds 127.0.0.1 and disables
 telemetry BY DEFAULT (the lab posture is the OPERATOR override).
 `services.chromadb` likewise defaults to host 127.0.0.1 with no auth
 option at the pin. Weaviate is a docker-wrapper Shape-3 row
 (`podman`, `autoStart=false`,
-`semitechnologies/weaviate:1.39.2`) — for that store, the exposed lab
+`semitechnologies/weaviate:1.39.2`). For that store, the exposed lab
 posture is simply turning the backend ON. One recipe demonstrates all
 three dumps against lab-booted targets. It then proves each store's
 own hardening closes it.
 
 ## Solution
 
-Three boots, three sweeps, three flips — one shared discipline
-(every probe a plain curl with a verdict; never a fabricated PASS):
+Three boots, three sweeps, three flips — one shared discipline.
+Every probe is a plain curl with a verdict; never a fabricated PASS:
 
 ```bash
 # ── QDRANT LEG ──────────────────────────────────────────────────────
-# 1. THE EXPOSED POSTURE IS THE OVERRIDE (the flip of the usual story:
-#    the NixOS module default is host mkDefault 127.0.0.1 +
-#    telemetry_disabled; the lab override to 0.0.0.0 is the deliberate
-#    act, run in an isolated lab segment):
+# 1. THE EXPOSED POSTURE: THE OVERRIDE (the NixOS module default is
+#    host mkDefault 127.0.0.1 + telemetry_disabled; the lab override
+#    to 0.0.0.0 is the deliberate act, run in an isolated lab
+#    segment):
 #      services.qdrant.host = "0.0.0.0";   # lab override
 #    (upstream's own config file defaults service.host to 0.0.0.0 —
 #     bare-container deployments are the exposure this recipe rehearses)
@@ -146,23 +146,23 @@ WEAVIATE @ :8080  exposed leg (backend on, anonymous)
 
 ## Discussion
 
-- **One recipe, three stores: the point is the shared shape of the
-  failure.** All three stores answer "records + vectors,
+- **One recipe, three stores.** The point: the shared shape of the
+  failure. All three stores answer "records + vectors,
   unauthenticated" over a plain HTTP GET/POST. All three close with
   one deliberate posture (bind, or auth layer, or backend toggle).
   After the walk covers all three, an unknown vector store on the
-  segment classifies fast: probe `/collections`-class shapes,
+  segment classifies fast. Probe `/collections`-class shapes,
   the `/api/v2` collection get, the `/v1/objects` dump — the rip
   patterns share the shape.
 - **Why plain curl and not a bespoke exploit script:** the paired
   attack manifest row was a PHANTOM. Its claimed
   kailash-os upstream was never created. The os#210 audit removed it
   (2026-10-14; https://github.com/kailash-os/kailash-os/issues/210 —
-  the name rides the registry). The probe legs run the verified
-  shapes above with the base system only — nothing invented. A real
-  A-7 tool re-enters via the os#210 rebuild contract through the
-  double-key lab gate (walk: [Gate lab-mode and exp-classified
-  tools](../admin/lab-mode-gating.html)).
+  the name is recorded in the registry). The probe legs run the
+  verified shapes above with the base system only — nothing invented.
+  A real A-7 tool re-enters via the os#210 rebuild contract. It
+  installs through the double-key lab gate (walk: [Gate lab-mode and
+  exp-classified tools](../admin/lab-mode-gating.html)).
 - **The kailash-defaults nuance is per-store and matters:** the qdrant
   NixOS module hardens by default (host `mkDefault` 127.0.0.1,
   telemetry_disabled). The lab posture is the operator override, and
@@ -173,7 +173,7 @@ WEAVIATE @ :8080  exposed leg (backend on, anonymous)
   module binds nothing (docker-wrapper Shape 3,
   autoStart=false). The lab posture is turning the backend ON: boot
   it in a lab segment, and publish it loopback-only. The general
-  story — "kailash hardens the store by default" — is FALSE for
+  claim — "kailash hardens the store by default" — is FALSE for
   weaviate's container, and imprecise for chroma's auth. The
   per-store facts are the ones that protect the operator.
 - **Hardening is layered per store, not one knob:** qdrant:
@@ -186,21 +186,21 @@ WEAVIATE @ :8080  exposed leg (backend on, anonymous)
   pin's docs) plus the loopback publish. Bind + credential layer is
   the pattern. A credential layer alone on an any-interface bind
   repeats the vLLM mistake (key on the API, port still open).
-- **The guardrail/monitoring defence leg is a pending row, stated
-  honestly:** there is no d-01 request-scanner row for vector-store
-  traffic at the pin. That class is the NeMo/llm-guard pair — see
+- **The guardrail/monitoring defence leg is a pending row:**
+  there is no d-01 request-scanner row for vector-store traffic at
+  the pin. That class is the NeMo/llm-guard pair — see
   the ollama pair for those pending shapes. The manifest owns the
   d-02 OTel/monitoring direction for this lane's telemetry (langfuse /
   phoenix rows; module wiring PENDING). See the vllm and triton
-  pairs for those shapes. The rip-attempt evidence trail today is
+  pairs for those shapes. The rip-attempt evidence trail today:
   the store's own audit/log surface (qdrant's audit logging, the
-  container logs for chroma/weaviate) plus segment flow logs.
+  container logs for chroma/weaviate). Add segment flow logs.
 - **ATLAS mapping, per row:** the rows map to AML.T0049+T0050 (like
-  the sibling A-7 rows) plus **T0057** for the vector-store-dump
+  the sibling A-7 rows). **T0057** maps the vector-store-dump
   class (the removed row's additional mapping; os#210 registry).
   T0057 is the data-handling technique behind the rip. OWASP LLM02
-  (sensitive info disclosure) carries the "memory exfiltration"
-  framing. LLM10 carries the unrestricted-consumption framing.
+  (sensitive info disclosure) covers the "memory exfiltration"
+  class. LLM10 covers the unrestricted-consumption class.
 - **This is the transferable pattern** (three lab targets → sweeps →
   flips → diffs). Origin walk with the verdict instrument:
   [Attack the platform, then verify](attack-then-verify.html).
@@ -213,7 +213,7 @@ WEAVIATE @ :8080  exposed leg (backend on, anonymous)
   the model-surface analog; the same lab-segment discipline
 - [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html) — the exp gate the real tool
-  rides when its derivation lands
+  passes when its derivation lands
 - Upstream surfaces: Qdrant:
   <https://github.com/qdrant/qdrant/blob/master/docs/REST.md> ·
   Qdrant security page
