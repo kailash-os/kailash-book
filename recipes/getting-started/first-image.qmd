@@ -86,8 +86,8 @@ nix build github:kailash-os/kailash-os/2026.01-alpha.1#kailash-images-qemu-full
   `tools/build-arm-images.sh` — see the images chapter for the
   build-from-tag procedure.
 - **The trust chain in one line:** signed tag → SLSA provenance +
-  SBOM per artefact → `SHA256SUMS`. A download that fails any link of
-  that chain does not boot. Re-download it, or build from the tag.
+  SBOM per artefact → `SHA256SUMS`. Do not boot a download when
+  any check fails. Re-download it, or build from the tag.
 
 ## See also
 
