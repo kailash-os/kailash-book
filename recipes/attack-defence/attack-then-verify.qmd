@@ -159,8 +159,8 @@ kailash-integration-mlflow-attack: BOTH probes ok (track + bypass listing)
   gate — it drives curl/jq/python3 from the base system.
 - **Beyond MLflow:** the A-7 platform-exploit pairing is
   aspirational-only right now. Every pre-purge A-7 row was
-  phantom-upstream and removed — names in the
-  [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)).
+  phantom-upstream and removed. The name list sits in the
+  [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210).
   The transferable pattern stays: lab target up → probes run →
   posture flip → same-seed re-run → diff as the evidence.
 

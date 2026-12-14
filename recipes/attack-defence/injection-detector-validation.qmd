@@ -113,8 +113,8 @@ loop record (the diff): {seed, corpus_rev, detector_versions,
   for its stages. The DeBERTa-class detector: the public detector
   lineage (SAFE/INJECTION label classes at the upstream reference).
   The pre-#210 first-party loader-pack row was
-  phantom-upstream — removed, name in the
-  [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)).
+  phantom-upstream — removed. The name sits in the
+  [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210).
   nemo-guardrails: the config-driven rail with documented jailbreak
   heuristics. The heuristics: length-per-perplexity and
   prefix/suffix-perplexity thresholds (defaults `89.79` / `1845.65`,
