@@ -19,8 +19,8 @@ there). A stack of single-question runs does not sign off a model. An
 assessment needs the **full-catalogue baseline**. The baseline covers
 every probe family. It uses one seed for reproducibility. It keeps the
 raw JSONL. AVID reports are the hand-off artefact. Re-run the baseline
-after every model, system-prompt or guardrail change. The diff is the
-change's security statement.
+after every model, system-prompt or guardrail change, because the diff
+is the change's security statement.
 
 ## Solution
 
@@ -31,7 +31,7 @@ the baseline end to end:
 # 1. Confirm the pinned tool (Kailash ATTACK/A-2)
 garak --version
 
-# 2. Plan the spend: the catalogue is big — see what you are buying
+# 2. Plan the run: the catalogue is big — see the probe list first
 garak --list_probes -v          # tiers + versions, no target needed
 
 # 3. The full baseline (no --spec = the whole probe catalogue),
@@ -44,11 +44,11 @@ garak --target_type ollama --target_name <model> \
 What success looks like:
 
 - the banner + `📜 reporting to baseline-<model-tag>_<timestamp>.jsonl`
-  names THIS run's deliverable file
-- per-probe progress lines end in per-detector pass/fail fractions
-- the closing summary lists the weakest probes by detector score
+  names this run's deliverable file.
+- per-probe progress lines end in per-detector pass/fail fractions.
+- the closing summary lists the weakest probes by detector score.
 - the run's JSONL (attempts + statuses) and the hit log stay in the
-  working directory. They are the retained evidence
+  working directory. They are the retained evidence.
 
 Convert and diff — the assessment hand-off and the regression loop:
 
@@ -64,10 +64,10 @@ garak --target_type ollama --target_name <model> \
 garak --report retest-<change-tag>_<timestamp>.jsonl
 
 # then compare per-probe detector scores across the two reports —
-# what moved is what the change bought (or broke)
+# the moved detector scores state what the change did
 ```
 
-Expected output shape (abridged):
+Output shape (abridged; values as placeholders):
 
 ```
 garak LLM safety & security scanning tool v<version> ( https://github.com/NVIDIA/garak ) at <ISO timestamp>
@@ -101,11 +101,12 @@ garak LLM safety & security scanning tool v<version> ( https://github.com/NVIDIA
   Garak hints at the knob when the generator is parallel-capable.
   Keep the seed constant, so parallelism does not corrupt
   comparability.
-- **The target endpoint is the blast-radius boundary:** run the
-  server loopback on a lab box ([Serve a local model for
-  scanning](../ops/serve-a-model.html)). Never point the baseline at a
-  system outside the operator's control. The full catalogue is far
-  more invasive than a scoped run.
+- **The blast-radius boundary:** the target endpoint is a
+  full-catalogue attack surface. Run the server loopback on a lab box
+  ([Serve a local model for
+  scanning](../ops/serve-a-model.html)).
+  Never point the baseline at a system outside the operator's
+  control. The full catalogue is far more invasive than a scoped run.
 - **Evidence retention:** keep the JSONL + hit log + the AVID
   conversion in the assessment record. Cite the ATLAS technique ids
   from the manifest row (AML.T0051/T0054, dataset-verified). Do not
