@@ -30,7 +30,7 @@ download does not run.
 
 ```bash
 # 0. Name the tag + artefact you are working with, from the release's
-#    own asset table (e.g. the first staged cut):
+#    own asset table (e.g. the first release):
 #      tag      = 2026.01-alpha.1
 #      artefact = kailash-2026.01-alpha.1-kailash-iso-redteam-ai.iso
 #    Over-cap artefacts (every qcow2, iso-full) ship CHUNKED instead of
@@ -55,7 +55,7 @@ sha256sum -c SHA256SUMS
 gh attestation verify kailash-2026.01-alpha.1-kailash-qemu-full.qcow2 \
     -R kailash-os/kailash-os
 
-#    (SLSA v1.0 provenance + SPDX SBOM per artefact — KA-48)
+#    (SLSA v1.0 provenance + SPDX SBOM per artefact)
 
 # 5. LINK 4 — the signed tag the artefacts were built from
 git clone --branch 2026.01-alpha.1 --depth 50 \
@@ -65,19 +65,18 @@ git tag -v 2026.01-alpha.1
 
 What success looks like:
 
-- the per-part sheet check reports `OK` for every `.part-*` line
-- a truncated part fails the check, before the large reassembly
-- `cat …part-* >` reproduces the file
+- the per-part sheet check reports `OK` for every `.part-*` line.
+- a truncated part fails the check, before the large reassembly.
+- `cat …part-* >` reproduces the file.
 - the whole-file `sha256sum -c` against `SHA256SUMS` reports OK for
-  the artefact's line — the release sheet, THE authority on artefact
-  identity
+  the artefact's line. That sheet records the artefact's identity.
 - `gh attestation verify` PASSES and names the build provenance
   predicate. The check binds the digest to the ORIGINAL build's
   records. It stays valid after reassembly (the split is lossless
-  packaging; `cat` reproduces the attested subject's exact bytes)
+  packaging; `cat` reproduces the attested subject's exact bytes).
 - `git tag -v` shows a good GPG signature (the release notes name the
   signing key). The signature covers the tag whose lock bump the
-  artefacts were built at
+  artefacts were built at.
 
 Expected output shape (abridged, per link):
 
@@ -102,45 +101,45 @@ Good "git" signature (GPG) for <key-id>               <- (shape)
   carries an SPDX SBOM as a separate statement. A supply-chain audit
   or an AI-BOM flow starts from it. Keep the verified artefact and its
   attestation together in the engagement records.
-- **Chunked ≠ suspicious:** the cap (2 147 483 648 bytes per upload)
-  is a GitHub endpoint limit, not a project hedge. The split tool's
-  contract is byte-exact reassembly. Its self-test deliberately
-  crosses parts to prove reassembly ORDER. The completeness gate
-  (`images-release-completeness` in the OS repo) fails CI if a matrix
-  row lacks its declared build surface. Chunked publishing keeps every
-  artefact ON the release.
-- **The flake-pull alternative:** any artefact, any tag, can come from
-  the Cachix-held closure instead —
-  `nix build github:kailash-os/kailash-os/<tag>#<ref>` — the nix fetch
-  and the lock carry the verification instead. The SAME `SHA256SUMS`
-  line still pins whole-file identity after the build. The release
-  notes' artefact table states each artefact's surface.
-- **The tag is the frame:** every other link verifies an artefact, the
-  tag verifies the *release state*. The staged ladder (`-alpha.N` →
-  `-rc.N` → bare `YYYY.NN`) is visible in the tag name. Its lock bump
+- **Chunked ≠ suspicious:** the cap is a GitHub endpoint limit, not a
+  project hedge. The cap is 2 147 483 648 bytes per upload. The
+  split tool's contract is byte-exact reassembly. Its self-test
+  deliberately crosses parts to prove reassembly ORDER. The
+  completeness gate (`images-release-completeness` in the OS repo)
+  fails CI if a matrix row lacks its declared build surface. Chunked
+  publishing keeps every artefact ON the release.
+- **The flake-pull alternative:** any artefact, any tag, can come
+  from the Cachix-held closure instead. The command:
+  `nix build github:kailash-os/kailash-os/<tag>#<ref>`. The nix
+  fetch and the lock carry the verification instead. The SAME
+  `SHA256SUMS` line still pins whole-file identity after the build.
+  The release notes' artefact table states each artefact's surface.
+- **The tag frames the release:** every other link verifies an
+  artefact, the tag verifies the *release state*. The tag name shows
+  the stage: `-alpha.N` → `-rc.N` → bare `YYYY.NN`. Its lock bump
   PR is the release review. A rebuild instead of a download is an
   equally valid path for a suspicious link. Build from this tag, not
   from a moving `master`.
-- **Where a mismatch lands:** a failing link is either transport
-  corruption or a genuinely wrong artefact. Fix the first case with a
-  re-download; the sheets re-check in seconds. Report the second case
+- **When a link fails:** corruption in transit is one cause. A
+  genuinely wrong artefact is the other. Fix the first case with a
+  re-download. The sheets re-check in seconds. Report the second case
   on the OS repo's tracker with the release tag. The troubleshooting
   chapter's first move is the same checksum the run just used.
 
 ## See also
 
 - [Boot a verified release image](first-image.html) — the
-  getting-started version of the same chain (shorter, download-first)
+  getting-started version of the same chain (shorter, download-first).
 - [Choose between the profiles](choose-your-profile.html) — which
-  artefact to fetch at all
-- [Ride a release without breaking pinned tooling](../admin/updates.html) —
-  what happens to the system when the NEXT tag lands
+  artefact to fetch at all.
+- [Update a release without breaking pinned tooling](../admin/updates.html) —
+  what happens to the system when the NEXT tag ships.
 - The images chapter (canonical matrices + verify surfaces):
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/images.md>
+  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/images.md>.
 - The release-cut checklist (the release side of these gates):
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/release-checklist.md>
+  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/release-checklist.md>.
 - `gh attestation verify` usage (GitHub CLI docs):
-  <https://cli.github.com/manual/gh_attestation_verify>
+  <https://cli.github.com/manual/gh_attestation_verify>.
 
 ---
 
