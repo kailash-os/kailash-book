@@ -69,7 +69,8 @@ my-crew/
 
 ## Discussion
 
-- **Why uv and not pip-by-hand:** the o-05 rows version other. The pin carries langchain 1.2.15, langgraph 1.1.10, crewai
+- **Why uv and not pip-by-hand:** the o-05 packages are versioned
+  against each other. The pin carries langchain 1.2.15, langgraph 1.1.10, crewai
   1.14.4 and autogen's sub-packaging. A locked, per-project
   environment is the cheapest way to keep those pins reproducible.
   uv 0.11.x also carries the `uv tool` flow that crewai's CLI flow uses. One
