@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | plain curl sweep over vLLM's OpenAI-compatible + metrics surfaces (A-7 pairing instrument) ↔ `vllm` (O-2 lab target) + observability rows — the aspirational attack-tool name rides the os#210 registry |
+| Tools | plain curl sweep over vLLM's OpenAI-compatible + metrics surfaces (A-7 pairing instrument) ↔ `vllm` (O-2 lab target) + observability rows — the aspirational attack-tool name is recorded in the os#210 registry |
 | Section | Attack–defence pairs |
 | Level | medium |
 | Time | ~40 min (serve + key-on probe pair + posture flip) |
@@ -23,8 +23,8 @@ server authenticate NOTHING even with the key set. The class:
 `/metrics`, `/load`, `/invocations`, `/pause`,
 `/abort_requests`, `/update_weights`. A server believed keyed still
 runs an unauthenticated inference route (`/invocations`). It also
-exposes its Prometheus telemetry to anyone on the segment. vLLM's own
-security page says so in one line worth quoting verbatim: "Do not rely
+exposes its Prometheus telemetry to anyone on the segment. vLLM's
+security page says it verbatim: "Do not rely
 exclusively on
 `--api-key` for securing access to vLLM. Additional security measures
 are required for production deployments." The manifest maps the
@@ -112,22 +112,23 @@ sweep again, posture: loopback-only
   attack manifest row was a PHANTOM. Its claimed kailash-os
   upstream was never created. The os#210 audit removed it
   (2026-10-14; https://github.com/kailash-os/kailash-os/issues/210 —
-  the name rides the registry). The probe leg runs the protocol
-  directly with the base system only — nothing invented. A real A-7
-  tool re-enters via the os#210 rebuild contract, installing only via
-  the double-key lab gate (walk:
+  the name is recorded in the registry). The probe leg runs the
+  protocol directly with the base system only — nothing invented.
+  A real A-7 tool re-enters via the os#210 rebuild contract. It
+  installs only via the double-key lab gate (walk:
   [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html)).
 - **The verbatim caveat is the recipe's thesis.** vLLM's security
-  page states the key guards only the `/v1`, `/v2`, `/inference`,
-  `/cohere` path prefixes. It then adds the verbatim warning:
-  "Do not rely exclusively on
-  `--api-key` for securing access to vLLM. Additional security
-  measures are required for production deployments." Upstream's
+  page states the guarded path prefixes. The prefixes: `/v1`, `/v2`,
+  `/inference`, `/cohere`. Upstream's
   recommendation for anything others can reach: a reverse proxy (or
   firewall) that allows only the intended routes. That is why the
   defence leg is a network policy. The key was never the whole answer
-  for the unguarded class, and no vLLM flag makes it one.
+  for the unguarded class, and no vLLM flag makes it one. The page
+  then adds the verbatim warning:
+  "Do not rely exclusively on
+  `--api-key` for securing access to vLLM. Additional security
+  measures are required for production deployments."
 - **/metrics is the sleeper finding:** every published scrape target
   is an unauthenticated read of token counts, latencies and error
   rates. It gives request-pattern inference about the tenants; no key
@@ -140,16 +141,16 @@ sweep again, posture: loopback-only
   it closes everything at once, so the diff is unambiguous.
   Production vLLM wants bind discipline PLUS a proxy allowlist on the
   prefixes the deployment intends to keep public.
-- **The observability defence leg is a pending row, stated honestly:**
+- **The observability defence leg is a pending row:**
   Langfuse is the trace destination the manifest owns for LLM
   request/answer telemetry. The app can emit via self-hosted
   docker-compose, or via the OTel endpoint `/api/public/otel`. The
   export carries `OTEL_EXPORTER_OTLP_HEADERS` with
   `Basic <pk-lf-…>:<sk-lf-…>`, plus the
   `x-langfuse-ingestion-version: 4` header. Per-request cost/latency
-  tracing lands next to the probe findings (the
-  kailash-langfuse module row is pending/unwired at the pin, PENDING
-  — the upstream export shape above is quoted as the design). Traces
+  tracing lands next to the probe findings. The kailash-langfuse
+  module row is pending/unwired at the pin (PENDING). The upstream
+  export shape above is quoted as the design. Traces
   give the anomaly view the probes hand-verified: requests that
   bypassed expectation, token counts that never reconcile.
 - **This is the transferable pattern:** lab target up → keyed +
@@ -165,7 +166,7 @@ sweep again, posture: loopback-only
   the loopback-only posture of the same serving lane
 - [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html) — the exp gate the real tool
-  rides when its derivation lands
+  passes when its derivation lands
 - Upstream security page (the verbatim caveat + endpoint classes):
   <https://docs.vllm.ai/en/stable/usage/security/>
 - Upstream missing-repository note:

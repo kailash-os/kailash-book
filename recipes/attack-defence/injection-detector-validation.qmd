@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | ATTACK: `libertas-prompts` + `jailbreak-payloads` (A-2 data packs, `safe`) ↔ DEFENCE: `rebuff` (d-01, `safe`) + a public DeBERTa-class detector + `nemo-guardrails` (d-01, `safe`) — the pre-#210 data-pack + detector rows were phantom-upstream (removed; the names ride the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
+| Tools | ATTACK: `libertas-prompts` + `jailbreak-payloads` (A-2 data packs, `safe`) ↔ DEFENCE: `rebuff` (d-01, `safe`) + a public DeBERTa-class detector + `nemo-guardrails` (d-01, `safe`) — the pre-#210 data-pack + detector rows were phantom-upstream (removed; the names are recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
 | Section | Attack–defence pairs |
 | Level | hard |
 | Time | ~45 min first loop, then per-corpus-refresh |
@@ -24,7 +24,7 @@ payload packs (real-world attack corpora, data status, `safe`). The
 packs carry licence caveats, not safety gates. The defence side: the
 d-01/d-02 detector stack. The pairing thesis runs on the
 prompt-injection surface: corpus → detector → miss analysis → rule
-update. The same-seed diff discipline keeps the numbers honest.
+update. The same-seed diff discipline keeps the numbers verifiable.
 
 ## Solution
 
@@ -40,8 +40,8 @@ kailash info libertas-prompts   # -> data pack, AGPL-3.0 repo licence,
 #    jailbreak-payloads: the same corpus packaged as the payload pack
 #    (the pre-#210 data-pack citation was a phantom-upstream
 #     pack — removed; registry: kailash-os#210)
-#    (data packs ride opt-in kailash-data.* derivations — never a
-#     default image; see [Refresh wordlists and data packs]
+#    (data packs mount from opt-in kailash-data.* derivations — never
+#     a default image; see [Refresh wordlists and data packs]
 #     (../admin/data-packs.html))
 
 # 2. THE DETECTOR (station 2): run the defence stack against the corpus
@@ -64,7 +64,8 @@ kailash info libertas-prompts   # -> data pack, AGPL-3.0 repo licence,
 
 # 3. MISS ANALYSIS (station 3): label the corpus against the detectors,
 #    then diff the misses — every payload the defence wave did NOT
-#    flag gets read as a sentence: what technique made it through?
+#    flag gets read as a sentence: which technique class did the
+#    defences miss?
 #    (mechanical pass: corpus row -> detector verdicts -> miss list;
 #     the miss list is the deliverable, not the rate alone)
 
@@ -94,24 +95,24 @@ loop record (the diff): {seed, corpus_rev, detector_versions,
 
 ## Discussion
 
-- **The attack side is data, and the licence caveats are part of the
-  row:** all three packs carry `packaging.status: data` and
+- **The attack side is data:** the licence caveats are part of the
+  row. All three packs carry `packaging.status: data` and
   `safety.level: safe`. The guide's safety-classes table reads the
   class as self-contained, no live firing. A corpus is analysis
   material, not a launcher. What the rows DO carry is licence
   posture: L1B3RT-4S rows cite AGPL-3.0 with per-source content
-  use-restrictions beyond the repo licence (the manifest comment
-  says so explicitly for this lane). Read every file before
+  use-restrictions beyond the repo licence. The manifest comment
+  says so explicitly for this lane. Read every file before
   redistributing it — the data-packs recipe's licence discipline
   applies verbatim.
-- **The defence side is three kinds of detector, on purpose.**
-  rebuff: a multi-stage defence — heuristics, an LLM check and a
-  vector-db similarity check. The canary-word leakage check turns a
+- **The defence side is three detectors:** rebuff: a multi-stage
+  defence. Its stages: heuristics, an LLM check and a vector-db
+  similarity check. The canary-word leakage check turns a
   detector into a tripwire (its manifest tag carries
   `prompt-injection`). The SDK surface needs provider credentials
-  for its stages. the DeBERTa-class detector: the public detector
-  lineage (SAFE/INJECTION label classes at the upstream reference;
-  the pre-#210 first-party loader-pack row was
+  for its stages. The DeBERTa-class detector: the public detector
+  lineage (SAFE/INJECTION label classes at the upstream reference).
+  The pre-#210 first-party loader-pack row was
   phantom-upstream — removed, name in the
   [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)).
   nemo-guardrails: the config-driven rail with documented jailbreak
@@ -120,12 +121,12 @@ loop record (the diff): {seed, corpus_rev, detector_versions,
   config-validated at create-time). Activation runs via the
   `jailbreak detection heuristics`
   input flow in `config.yml`. Layer mapping: rebuff +
-  nemo-guardrails sit in d-01-runtime-defence; the classifier rides
-  d-02-detection-monitoring-observability — the pair recipe cites
-  both categories because the surface is observed at two layers.
+  nemo-guardrails sit in d-01-runtime-defence; the classifier is a
+  d-02-detection-monitoring-observability row. The pair recipe cites
+  both categories: the surface is observed at two layers.
 - **Why same-seed diffs are the discipline:** a detector update that
-  fixes one payload often unfixed another. `newly_missed` is a first
-  class citizen of the diff, not a footnote. The A-2 packs refresh
+  fixes one payload often misses another. `newly_missed` is a first-
+  class field in the diff, not a footnote. The A-2 packs refresh
   on cadence (`libertas-prompts`/`jailbreak-payloads` carry
   `update:steady`). A corpus rev change invalidates every previous
   miss-rate, so the loop record pins corpus_rev next to seed.
@@ -135,16 +136,16 @@ loop record (the diff): {seed, corpus_rev, detector_versions,
   `~/.config/kailash/keys/` per the OS secrets posture — never
   committed, never in the store. A judge-driven verdict inherits the
   judge's blind spots. That is miss-analyser material too.
-- **The pair completes itself:** the fixed detector graduates by
-  re-entering production. The d-01 rows are runtime gates, so the
-  improved threshold config IS the deliverable. The corpus becomes
-  the standing acceptance set that future detector bumps are diffed
-  against (the book's upkeep rule at pair granularity). When a
+- **The pair delivers the fix back:** the improved detector returns
+  to production. The d-01 rows are runtime gates, so the improved
+  threshold config is the deliverable. The corpus is the standing
+  acceptance set. Future detector bumps are diffed against it (the
+  book's upkeep rule at pair granularity). When a
   rebuilt A-2 attack tool lands via the
   [os#210 rebuild contract](https://github.com/kailash-os/kailash-os/issues/210),
   this loop's station 2 gains live-fire legs. The data-pack legs
   above are the static half that never needs a target.
-- **Authorisation framing carries:** the corpus is real attack
+- **The authorisation framing applies:** the corpus is real attack
   material. Running it against models or deployments outside the
   lab's ownership is the A-2 lane's authorised-engagement business,
   not a cookbook exercise. Against the lab's OWN detector stack in
@@ -157,7 +158,7 @@ loop record (the diff): {seed, corpus_rev, detector_versions,
   the manifest's other pair recipe; the same-seed diff discipline's
   origin walk
 - [Refresh wordlists and data packs](../admin/data-packs.html) —
-  the opt-in data-pack mechanism the payload packs ride
+  the opt-in data-pack mechanism the payload packs use
 - [Serve a local model for scanning](../ops/serve-a-model.html) —
   standing the target endpoint up for live-fire legs
 - [Establish a fairness/robustness baseline for a deployed
@@ -175,8 +176,8 @@ loop record (the diff): {seed, corpus_rev, detector_versions,
 - Manifest row URLs for the landed data packs:
   <https://github.com/kailash-os/libertas-prompts> ·
   <https://github.com/kailash-os/jailbreak-payloads>
-  (the pre-#210 data-pack + detector rows
-  pack rows were phantom-upstream, removed — names ride the
+  (the pre-#210 data-pack + detector rows were
+  phantom-upstream, removed — names in the
   [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210))
 - The A-2 payload-pack manifest lane:
   [kailash-os#76](https://github.com/kailash-os/kailash-os/issues/76)

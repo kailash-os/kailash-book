@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | plain curl sweep over the Ray Jobs API (A-7 pairing instrument) ↔ `ray` (O-2 lab target) + telemetry rows — the aspirational attack-tool name rides the os#210 registry |
+| Tools | plain curl sweep over the Ray Jobs API (A-7 pairing instrument) ↔ `ray` (O-2 lab target) + telemetry rows — the aspirational attack-tool name is recorded in the os#210 registry |
 | Section | Attack–defence pairs |
 | Level | hard |
 | Time | ~45 min (boot + job-API walk + telemetry leg) |
@@ -17,7 +17,7 @@ toc-title: Recipe
 Ray clusters expose a dashboard + Jobs API on :8265. The job API is a
 remote-code-execution primitive by design. `POST /api/jobs`
 takes an `entrypoint` string that a Ray worker shell executes inside
-the cluster. The upstream `--dashboard-host` help text spells out the
+the cluster. The upstream `--dashboard-host` help text states the
 exposure: `localhost (127.0.0.1/::1) for local access only, or 0.0.0.0/::
 for all interfaces`. With that bind, anyone who reaches :8265
 enumerates (`GET /api/version`, `GET /api/jobs`). Anyone submits a
@@ -27,11 +27,11 @@ users' jobs (`POST
 technique for exactly this is CS0023, "ShadowRay: Hijacking Exposed
 Ray Clusters". The vulnerability record is complicated.
 CVE-2023-48022 describes the job-submission-API RCE but is
-VENDOR-DISPUTED per NVD. Ray's maintainers push back: a
+VENDOR-DISPUTED per NVD. Ray's maintainers disagree: a
 cluster intentionally exposed to untrusted networks is not a
-vulnerability. That makes the CONFIGURATION the story, not the
+vulnerability. The defect is the CONFIGURATION, not the
 binary. The manifest maps the surface to OWASP LLM02 + LLM10 and the
-public ATLAS matrix. The pre-#210 paired attack row rode the same
+public ATLAS matrix. The pre-#210 paired attack row carried the same
 mapping (phantom-upstream, removed — os#210). The task: run the pair
 against the lab's own cluster. Prove the API shape. Prove the flag
 that binds it. Prove the flip closes it.
@@ -64,7 +64,7 @@ curl -fsS -X POST http://<target>:8265/api/jobs \
      -H 'Content-Type: application/json' \
      -d '{"entrypoint": "echo KA_RAY_MARKER", "runtime_env": {}}'
 #    -> {"job_id": "<id>", ...} — the cluster ACCEPTED a job whose
-#       entrypoint is an arbitrary shell command; that acceptance IS
+#       entrypoint is an arbitrary shell command; the acceptance is
 #       the RCE-class evidence (a worker will execute the entrypoint)
 
 # 4. READ BACK + TEARDOWN (the remaining API shapes):
@@ -114,49 +114,51 @@ sweep again, posture: --dashboard-host 127.0.0.1
 
 ## Discussion
 
-- **ATLAS CS0023 is the technique name, and the disputed CVE is the
-  honest footnote:** the ShadowRay technique (ATLAS case study
-  CS0023) documents hijacking exposed Ray clusters in the wild.
+- **ATLAS CS0023 is the technique name:** the disputed CVE is the
+  footnote. The ShadowRay technique (ATLAS case study
+  CS0023) documents the hijacking of exposed Ray clusters.
   Attackers ran cryptominers through the job API of clusters bound
   beyond their perimeter. CVE-2023-48022 describes the
-  job-submission-API RCE class, but NVD lists it VENDOR-DISPUTED. The
-  maintainers' position: an intentionally exposed cluster is
+  job-submission-API RCE class, but NVD lists it VENDOR-DISPUTED.
+  The maintainers' position: an intentionally exposed cluster is
   a deployment defect, not a code flaw. For an operator, the dispute
-  changes nothing about the mitigation. It changes everything about
-  the language: fix it with configuration (the bind, the firewall).
+  changes nothing about the mitigation. The fix is configuration
+  (the bind, the firewall).
   The report says "exposed Jobs API", not "unpatched CVE".
 - **Why plain curl and not a bespoke exploit script:** the paired
   attack manifest row was a PHANTOM. Its claimed kailash-os
   upstream was never created. The os#210 audit (2026-10-14)
   removed it (https://github.com/kailash-os/kailash-os/issues/210;
-  the name rides the registry there). The probe leg runs the verified
-  openapi.yml shapes with the base system only — nothing invented.
+  the name is recorded in the registry there). The probe leg runs
+  the verified openapi.yml shapes with the base system only — nothing
+  invented.
   The surface: Jobs API v4.0.0 (`GET /api/version`,
   `POST /api/jobs` with entrypoint+runtime_env, `GET /api/jobs`,
   `GET/DELETE /api/jobs/{{id}}`, `POST .../stop`, `GET .../logs`). A
-  real A-7 tool re-enters via the os#210 rebuild contract through the
-  double-key lab gate (walk: [Gate lab-mode and exp-classified
-  tools](../admin/lab-mode-gating.html)).
-- **The marker job is the whole RCE argument, made safely:**
-  submission ACCEPTED an arbitrary `entrypoint` string, and the logs
+  real A-7 tool re-enters via the os#210 rebuild contract. It installs
+  through the double-key lab gate (walk: [Gate lab-mode and
+  exp-classified tools](../admin/lab-mode-gating.html)).
+- **The marker job is the RCE argument, made safely:**
+  submission ACCEPTED an arbitrary `entrypoint` string. The logs
   endpoint echoed its execution. No payload, no persistence, no
   network egress beyond the lab segment. The `runtime_env` pip wheel
   channel is the pivot the technique class uses. The recipe's
   evidence deliberately stops at the accepted entrypoint.
-- **The kailash ray row is a module row, stated honestly:** ray
-  ships in the manifest as a module + `services.kailash` module-shape
-  row (not a docker-wrapper Shape-3 boot). The lab-boot leg above
+- **The kailash ray row is a module row:** ray
+  ships in the manifest as a module row. The row is the
+  `services.kailash` module shape (not a docker-wrapper Shape-3
+  boot). The lab-boot leg above
   uses the module/boot posture at the pin. Read the module per
   release: the option names follow the manifest row's module shape.
   The `--dashboard-host` bind discipline is the same whichever way
   the boot runs. The defence flip is the module's bind default at the
   pin: loopback unless a lab posture explicitly overrides.
-- **The telemetry defence leg is a pending row, stated honestly:**
+- **The telemetry defence leg is a pending row:**
   otel-ai (OpenLLMetry) is the instrument the manifest owns for
   LLM-cluster telemetry. `Traceloop.init()` instruments the app and
   ships spans to any OTLP endpoint (job submissions land as trace
   span attributes). Whylogs is the profile layer: `why.log(df)` over
-  job/usage records gives the drift view. Both are d-02 rows whose
+  job/usage records gives the drift view. Both are d-02 rows. Their
   kailash module wiring is PENDING at the pin (quoted as the design,
   not a landed surface). They would give the operator the standing
   view of job submissions to a cluster. That is the anomaly view the
@@ -174,7 +176,7 @@ sweep again, posture: --dashboard-host 127.0.0.1
   the model-surface analog; the O-2 serving lane
 - [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html) — the exp gate the real tool
-  rides when its derivation lands
+  passes when its derivation lands
 - ATLAS CS0023 (ShadowRay):
   <https://atlas.mitre.org/case-studies/CS0023>
 - Ray Jobs API reference (openapi.yml):
