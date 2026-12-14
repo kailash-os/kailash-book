@@ -14,18 +14,18 @@ toc-title: Recipe
 
 ## Problem
 
-The lab starts from zero. A working Kailash OS system is the goal.
-The release ships bootable images in two formats per profile: a QEMU
-disk image (the primary shape) and a bootable ISO. The release
-publishes the images as release assets on a signed tag. The task:
-download an artefact and state it is exactly what the project built.
-Checksums, build provenance and the signed tag must all agree — before
-anything boots.
+Your lab starts from zero, so the first run needs a working Kailash OS
+system. The release ships bootable images in two formats per profile.
+The primary format is a QEMU disk image; the second is a bootable ISO.
+The assets publish on a signed release tag. The task is to download the
+artefact and prove it is exactly what the project built. Checksums,
+build provenance, and the signed tag must all agree before anything
+boots.
 
 ## Solution
 
-Pick the target from the declared matrix. Download from the tagged
-release. Then run the three-step verification chain:
+Pick the target profile from the declared matrix. Download the artefact
+from the tagged release. Then run the three-step verification chain:
 
 ```bash
 # 1. Download the artefact for your target from the tagged release
@@ -49,18 +49,17 @@ git tag -v 2026.01-alpha.1
 What success looks like:
 
 - the whole-file `sha256sum -c` against `SHA256SUMS` reports OK for
-  the download — the release sheet is THE authority on artefact
-  identity
+  the download. That sheet records the artefact's identity
 - `gh attestation verify` confirms SLSA v1.0 build provenance (plus
   the SPDX SBOM). The provenance builds over the repo's OIDC identity.
-  The check holds even after a chunk reassembly. The `cat` step is
-  byte-exact, so the attested subject is preserved
+  The check runs after a chunk reassembly too. The `cat` step is
+  byte-exact, so it preserves the attested subject
 - `git tag -v` shows a good GPG signature on the release tag
-- the qcow2 boots in any UEFI-capable hypervisor (a choice of
-  QEMU/KVM, virt-manager, UTM on Apple Silicon). The ISO boots the
-  same profile from optical/USB media
+- the qcow2 boots in any UEFI-capable hypervisor (QEMU/KVM,
+  virt-manager, or UTM on Apple Silicon). The ISO boots the same
+  profile from optical/USB media
 
-Every artefact is alternatively buildable from the release closure:
+Alternatively, build the artefact from the tagged release:
 
 ```bash
 nix build github:kailash-os/kailash-os/2026.01-alpha.1#kailash-images-qemu-full
@@ -68,27 +67,27 @@ nix build github:kailash-os/kailash-os/2026.01-alpha.1#kailash-images-qemu-full
 
 ## Discussion
 
-- **Which profile:** `minimal` boots the CORE substrate with no tool
-  categories. `redteam-ai` is the AI red-team lab scope. `full` is
-  the complete live catalogue. `headless-agent` is base + CLI with no
-  desktop. The image name encodes the profile — see
+- **Pick the profile before the download:** `minimal` boots the CORE
+  substrate with no tool categories. Choose `redteam-ai` for the AI
+  red-team lab scope, `full` for the complete live catalogue, or
+  `headless-agent` for base + CLI with no desktop. The image name
+  encodes the profile — see
   [First profile and first run](first-profile.html) for the
-  profile table. The construction enforces the size budgets
-  (≤1.5/4/8/10 GB by target). Heavy corpora live in opt-in
-  `kailash-data.*` packs, not in the default images — see
+  profile table. The build pins the size budgets
+  (≤1.5/4/8/10 GB by target). Heavy corpora sit in opt-in
+  `kailash-data.*` packs, so the default images stay light — see
   [Refresh wordlists and data packs](../admin/data-packs.html).
-- **Chunked assets are packaging, not fragility:** byte-exact split
-  parts + per-part sheets on the same release answer the 2 GiB legacy
-  asset cap. `cat` reproduces the original bits. The attestation
-  verifies the whole file after reassembly.
-- **Aarch64 rows exist:** the x86_64 targets use hosted builds. The
+- **Why the split parts:** GitHub caps a single release asset at
+  2 GiB. Large artefacts ship as byte-exact parts. Each part carries
+  its own checksum sheet. After the `cat` step reproduces the file,
+  the whole-file checks run on the reassembled artefact.
+- **The aarch64 rows:** x86_64 images use hosted CI builds. The
   aarch64 (Apple Silicon native) rows build via the project's
   `tools/build-arm-images.sh` — see the images chapter for the
   build-from-tag procedure.
-- **Trust chain summary:** signed tag → SLSA provenance + SBOM per
-  artefact → SHA256SUMS as the whole-file identity. Do not boot a
-  download that fails any link of that chain. Re-download, or build
-  from the tag.
+- **The trust chain in one line:** signed tag → SLSA provenance +
+  SBOM per artefact → `SHA256SUMS`. Do not boot a download when
+  any check fails. Re-download it, or build from the tag.
 
 ## See also
 

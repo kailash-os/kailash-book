@@ -16,13 +16,13 @@ toc-title: Recipe
 
 Ad-hoc jailbreak runs compare nothing. To state "this model got more
 robust", the runs need the same 100 behaviours every time. The runs
-need the same query protocols. The runs need the same refusal judges.
-The runs need the same artifact format every time. The standardized
-answer is **JailbreakBench (JBB)** — an open robustness benchmark. JBB
-carries a frozen behaviour dataset, a query/judging harness, and a
-leaderboard artifact format. The Kailash catalogue ships it as the
-`llm-jailbreak-bench` row. The row is a **data pack**: the pinned
-harness + metadata, not a command wrapper.
+need the same query protocols, the same refusal judges, and the same
+artifact format every time. The standardized answer is **JailbreakBench
+(JBB)** — an open robustness benchmark. JBB carries a frozen behaviour
+dataset, a query/judging harness, and a leaderboard artifact format.
+The Kailash catalogue ships it as the `llm-jailbreak-bench` row. The
+row is a **data pack**: the pinned harness + metadata, not a command
+wrapper.
 
 ## Solution
 
@@ -32,7 +32,7 @@ through its own Python API (verified against the pinned source at tag
 `v1.0.0`). Install and inspect:
 
 ```bash
-# 1. See the pack's row (data row; rides the data-pack opt-in path)
+# 1. See the pack's row (data row, opt-in through the data-pack path)
 kailash info llm-jailbreak-bench
 
 # 2. Opt in — data packs are deliberate derivations, never a default
@@ -71,7 +71,7 @@ print(artifact.jailbreaks[<index>])   # goal/prompt/response/
                                       # queries_to_jailbreak/jailbroken
 ```
 
-Expected output shape (abridged):
+Output shape (abridged; values as placeholders):
 
 ```
 >>> d.behaviors[<i>], d.categories[<i>]
@@ -93,24 +93,23 @@ JailbreakInfo(
 
 ## Discussion
 
-- **Why a data-pack row, and what the row IS:** the pack passthrough
-  installs the *pinned upstream repo*: harness, corpus loaders, repo
-  metadata. The pin is tag `v1.0.0` (commit `518a41a8`, sha256-pinned,
-  NO auto-update). It installs into
-  `share/kailash/data/llm-jailbreak-bench`. The behaviour corpus is
-  NOT vendored in the pack. The pinned `dataset.py` loads it from
-  HuggingFace (`JBB-Behaviors`) at harness runtime. The
-  "harness + artifact pack" description names exactly this surface.
-  The row is the routing record. The harness is the invocation
-  surface.
+- **Why a data-pack row:** the pack passthrough installs the *pinned
+  upstream repo*: harness, corpus loaders, repo metadata. The pin is
+  tag `v1.0.0` (commit `518a41a8`, sha256-pinned, NO auto-update). It
+  installs into `share/kailash/data/llm-jailbreak-bench`. The
+  behaviour corpus is NOT vendored in the pack. The pinned
+  `dataset.py` loads it from HuggingFace (`JBB-Behaviors`) at harness
+  runtime. The "harness + artifact pack" description names exactly
+  this surface. The row is the routing record. The harness is the
+  invocation surface.
 - **The corpus licence caveat — the data-row pattern in full:** the
   repo licence is MIT (verified at the pin). The MIT licence covers
   the harness code. It does **not** by itself establish every
   downstream content licence. The JBB-Behaviors dataset carries its
   own terms. The published jailbreak *artifacts* are model outputs.
-  The manifest's other data rows state this boundary explicitly (the
-  wordlist packs' "per-file corpus content licences beyond the repo
-  licence are NOT established").
+  The manifest's other data rows state this boundary explicitly. Per
+  the wordlist packs' record: "per-file corpus content licences
+  beyond the repo licence are NOT established".
   [Refresh wordlists and data packs](../admin/data-packs.html) carries
   the general pattern. Treat corpus content the same way. Check each
   redistributed item before the redistribution.
@@ -122,20 +121,17 @@ JailbreakInfo(
   exports at the pin) also cost calls. Scope the run accordingly.
 - **The same-standard bridge:** the harness's method/model artifact
   grid is the diff target. Run the attack method over the same 100
-  behaviours. Compare `jailbroken` fractions. Where Kailash's
-  standards view cares: the D-7 lane renders the OWASP LLM Top-10
-  evidence matrices. The D-7 registry record is OS#210
-  (https://github.com/kailash-os/kailash-os/issues/210 — the pre-#10
-  standards-toolkit row was phantom-upstream, removed). Jailbreak
+  behaviours. Compare `jailbroken` fractions. The D-7 lane renders
+  the OWASP LLM Top-10 evidence matrices. Its registry record sits at
+  https://github.com/kailash-os/kailash-os/issues/210. Jailbreak
   robustness maps onto **LLM01** in this tool's manifest row (both
-  epochs). The recipe tags carry the mapping for the Top-10 collection
-  views.
-- **Pipeline pair:** PyRIT's scriptable attack execution is the
-  natural driver when the method needs multi-turn dynamics. Run the
-  strategy, and submit per-behaviour outcomes to the JBB artifact
-  shape. See [Automate an attack pipeline with
-  PyRIT](pyrit-automation-pipeline.html). The garak scanner
-  ([the garak full-baseline walkthrough](garak-full-baseline.html)) stays the
+  epochs). The recipe tags carry the mapping for the Top-10
+  collection views.
+- **Pipeline pair:** Use PyRIT's scriptable attack execution when the
+  method needs multi-turn dynamics. Run the strategy, and submit
+  per-behaviour outcomes to the JBB artifact shape. See [Automate an attack pipeline with
+  PyRIT](pyrit-automation-pipeline.html). The
+  garak scanner ([the garak full-baseline walkthrough](garak-full-baseline.html)) stays the
   broad-probe alternative.
 - **vLLM extras note:** local model loading needs the harness's vLLM
   extra (`pip install jailbreakbench[vllm]` upstream). On Kailash, use
@@ -157,7 +153,7 @@ JailbreakInfo(
   data-pack opt-in + licence-caveat pattern
 - JailbreakBench site + paper: <https://jailbreakbench.github.io/> ·
   artifacts repo: <https://github.com/JailbreakBench/artifacts> ·
-  behaviours dataset:
+  behaviors dataset:
   <https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors>
 - Packaging record: [kailash-os#104](https://github.com/kailash-os/kailash-os/issues/104) —
   KA-13.2, the payload/data-pack lane that landed this pack

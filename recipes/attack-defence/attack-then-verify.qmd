@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | the `kailash-integration-mlflow-attack` probe pair (A-7 pairing instrument) ↔ `mlflow` (O-1 lab target) — the aspirational attack-tool name rides the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210) |
+| Tools | the `kailash-integration-mlflow-attack` probe pair (A-7 pairing instrument) ↔ `mlflow` (O-1 lab target) — the aspirational attack-tool name is recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210) |
 | Section | Attack–defence pairs |
 | Level | hard |
 | Time | ~45 min (lab boot + probe pair + posture flip) |
@@ -122,43 +122,45 @@ kailash-integration-mlflow-attack: BOTH probes ok (track + bypass listing)
   repository was never created. The os#210 audit (2026-10-14) REMOVED
   it from the manifest entirely
   ([kailash-os#210](https://github.com/kailash-os/kailash-os/issues/210);
-  the name rides the registry there). The probe pair runs the REAL
-  protocol against the REAL target. The protocol: the two verbatim
-  MLflow API recipes (unauthenticated tracking search + the
-  `ajax-api` artefact listing with the `--seed` write→read round
-  trip). So the acceptance is an executable, honest pairing NOW, with
-  no invented tool anywhere. If a real A-7 tool ships later, it
-  enters via the os#210 rebuild contract (built upstream first,
-  manifest gate second). It then takes over.
+  the name is recorded in the registry there). The probe pair runs the
+  REAL protocol against the REAL target. The protocol: the two
+  verbatim MLflow API recipes. The first: the unauthenticated tracking
+  search. The second: the `ajax-api` artefact listing with the
+  `--seed` write→read round trip. So the acceptance is an executable
+  pairing now, with no invented tool anywhere. If a real A-7 tool
+  ships later, it enters via the os#210 rebuild contract (built
+  upstream first, manifest gate second). It then replaces the probe
+  as the A-7 instrument.
 - **The verdict discipline carries the evidence:** every probe prints
   ATTEMPTED/ok/FAIL (never "PASS") and echoes its verbatim output.
   With `--record`, the verbatims land in a machine-validated JSON
   record (`tests/vm-acceptance-mlflow-record.json`). Its verifier
   leg fails CI on a hand-typed ok with nothing behind it. It applies
   the same no-invented-evidence rule this book runs on.
-- **Why the posture flip is the verification:** the lab posture
-  (`labReachable = true`) and the hardened posture are declared
-  options on the SAME module. The hardened posture carries the
-  loopback/auth options at the current pin. A diff of the two probe
-  runs IS the evidence that a configuration change moved the surface —
-  not folklore. The previous generation stays one reboot away (see
-  [Ride a release without breaking pinned
+- **Why the posture flip is the verification:** two postures, one
+  module. The lab posture (`labReachable = true`) and the hardened
+  posture are declared options on the SAME module. The
+  hardened posture carries the loopback/auth options at the
+  current pin. A diff of the two probe runs shows that a
+  configuration change moved the surface — not folklore. One
+  reboot restores the previous generation (see
+  [Update a release without breaking pinned
   tooling](../admin/updates.html)).
 - **CI runs this pairing whether or not the lab does:** hosted CI
   evals `integration-mlflow-attack.nix` (never boots it — the no-VMs
   posture). The maintainer's ONE interactive boot is recorded in the
   machine-validated record. A `--record` run should match that
   record. The lab session reproduces the CI assertion hands-on.
-- **The exp gate still owns any future A-7 tool:** a rebuilt A-7
+- **The exp gate still applies to any future A-7 tool:** a rebuilt A-7
   tool re-enters via the os#210 rebuild contract. It installs only
   via the double-key lab gate (full walk:
   [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html)). The probe pair needs no
   gate — it drives curl/jq/python3 from the base system.
 - **Beyond MLflow:** the A-7 platform-exploit pairing is
-  aspirational-only right now (every pre-purge A-7 row was
-  phantom-upstream and removed — names in the
-  [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)).
+  aspirational-only right now. Every pre-purge A-7 row was
+  phantom-upstream and removed. The name list sits in the
+  [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210).
   The transferable pattern stays: lab target up → probes run →
   posture flip → same-seed re-run → diff as the evidence.
 

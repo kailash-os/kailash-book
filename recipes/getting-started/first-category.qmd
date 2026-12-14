@@ -16,11 +16,11 @@ toc-title: Recipe
 ## Problem
 
 The booted image carries the default tool set. The task: extend the
-set — say the ATTACK A-2 category for LLM prompt-injection work —
-while the declarative build stays intact. There is no `apt install`
-on Kailash. Enabling a category is a configuration change that a
-rebuild applies. The result is reproducible, and the change stays
-reviewable.
+set — say the ATTACK A-2 category for LLM prompt-injection work. The
+declarative build stays intact while you change it. There is no
+`apt install` on Kailash. You enable a category with a configuration
+change, and a rebuild applies it. The result is reproducible, and
+the change stays reviewable.
 
 ## Solution
 
@@ -38,8 +38,8 @@ kailash info garak            # -> category: a-02-prompt-injection-jailbreaks
 #    kailash.layers.attack.categories.a-02-prompt-injection-jailbreaks.enable = true;
 #
 #    (a `kailash enable <category>` helper that emits this snippet is
-#     roadmap-stage — the landed CLI slice is list/search/info/
-#     profile list/manifest validate; until it lands, write the
+#     not in the shipped release yet — the shipped CLI verbs are
+#     list/search/info/profile list/manifest validate; write the
 #     option path directly as above)
 
 # 3. Rebuild and switch
@@ -51,46 +51,45 @@ kailash list --category a-02-prompt-injection-jailbreaks
 
 What success looks like:
 
-- the rebuild applies cleanly
+- the rebuild applies cleanly.
 - the category module's package list comes straight from the
-  manifest — no hand-maintained package set
+  manifest — no hand-maintained package set.
 - `kailash list --category <cat-id>` returns the category's row
-  inventory, and those tools are on the system's PATH
+  inventory, and those tools are on the system's PATH.
 - a rebuild without changes reproduces the same tool set
-  byte-for-byte (same lock)
+  byte-for-byte (same lock).
 
 ## Discussion
 
 - **One category = one module:** every category is a single module
   file. The module mounts its configuration from the manifest's
-  package list. Enabling it is a declarative act over the four-layer,
+  package list. You enable it declaratively over the four-layer,
   32-category taxonomy (CLASSIC / ATTACK / DEFENCE / OPS). The
-  profiles use the same surface.
-- **Safety classes still govern:** enabling a category does not
-  flatten safety classes. `requires-target` tools (most of ATTACK)
-  do not fire without an explicit target. `exp` rows
+  profiles use the same mechanism.
+- **Safety classes still govern:** a category enable does not
+  flatten the safety classes. `requires-target` tools (most of
+  ATTACK) do not fire without an explicit target. `exp` rows
   (e.g. hexstrike-ai in A-7) install only via gate wrappers and stay
-  double-keyed — see [Gate lab-mode and exp-classified
+  double-keyed. See [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html).
 - **Data packs are NOT categories:** wordlists and corpus packs
   (seclists, pw-packs, the C-7 SDR pack) use opt-in `kailash-data.*`
-  derivations. The packs stay excluded from every default image by
-  construction. An enabled category never carries corpus packs — see
-  [Refresh wordlists and data
-  packs](../admin/data-packs.html).
+  derivations. The build keeps the packs out of every default
+  image. An enabled category never carries corpus packs. See
+  [Refresh wordlists and data packs](../admin/data-packs.html).
 - **Pick the target scope deliberately:** on Kailash, the profile
   statement (via image choice) plus the enabled categories expresses
   the intent. The build (flake lock) makes that intent exact.
 
 ## See also
 
-- [First profile and first run](first-profile.html)
-- [Boot a verified release image](first-image.html)
+- [First profile and first run](first-profile.html).
+- [Boot a verified release image](first-image.html).
 - Taxonomy overview and the category-module contract:
   [guide Part I](https://docs.kailash.tools/intro/taxonomy.html) ·
-  [the OS spec](https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md)
+  [the OS spec](https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md).
 - [Refresh wordlists and data packs](../admin/data-packs.html) — the
-  deliberate opt-in path for corpora
+  deliberate opt-in path for corpora.
 
 ---
 

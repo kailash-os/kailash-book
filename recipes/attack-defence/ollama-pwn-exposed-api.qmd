@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | plain curl sweep over Ollama's HTTP API (A-7 pairing instrument) ↔ `ollama` (O-4 lab target) + guardrail rows — the aspirational attack-tool name rides the os#210 registry |
+| Tools | plain curl sweep over Ollama's HTTP API (A-7 pairing instrument) ↔ `ollama` (O-4 lab target) + guardrail rows — the aspirational attack-tool name is recorded in the os#210 registry |
 | Section | Attack–defence pairs |
 | Level | medium |
 | Time | ~40 min (lab bind + probe sweep + posture flip) |
@@ -16,7 +16,7 @@ toc-title: Recipe
 
 Ollama's local HTTP API carries no authentication. Upstream documents
 that the local API requires none. The whole model-management surface
-rides it. The API enumerates the model store, inspects modelfiles,
+runs over it. The API enumerates the model store, inspects modelfiles,
 runs inference, copies models, pulls new ones, and deletes existing
 ones. Two realistic routes put that surface on a network. Route 1:
 the lab target, where the declared `services.ollama.host` override to
@@ -80,7 +80,7 @@ sudo nixos-rebuild test
 curl -fsS --max-time 5 http://<target>:11434/api/tags
 #    -> FAIL: connection refused/timeout from the segment; the API
 #       answers only on the loopback interface. The diff between the
-#       two sweeps IS the evidence the bind moved the surface.
+#       two sweeps is the evidence that the bind moved the surface.
 ```
 
 Expected output shape (abridged, shapes not transcripts):
@@ -105,10 +105,11 @@ sweep again, posture: host default (127.0.0.1)
   was never created. The os#210 audit (2026-10-14)
   removed it from the manifest
   (https://github.com/kailash-os/kailash-os/issues/210; the name
-  rides the registry there). The sweep still runs the REAL protocol
+  is recorded in the registry there). The sweep still runs the REAL
+  protocol
   against the REAL target with the verified request shapes above. It
   uses the base system only — nothing invented. A real A-7 tool
-  re-enters via the os#210 rebuild contract, installing only via the
+  re-enters via the os#210 rebuild contract. It installs only via the
   double-key lab gate (full walk: [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html)). Never invent a tool's CLI
   to fill the gap.
@@ -117,7 +118,7 @@ sweep again, posture: host default (127.0.0.1)
   credential layer to guess, misconfigure, or rotate. The ONLY
   boundary is what interface the server binds. That makes the posture
   flip unusually clean: one option, no keys, no half-open states.
-- **Where the lab override is honest and where it is not:** the
+- **Where the lab override applies and where it does not:** the
   `services.ollama.host = "0.0.0.0"` override is the verified
   integration-test posture. The target must be reachable from the
   lab segment for ANY probe pair to run. It is a lab-segment posture,
@@ -125,13 +126,13 @@ sweep again, posture: host default (127.0.0.1)
   this recipe rehearses. Run the exposed leg in the lab segment, not
   on the workstation.
 - **The destructive verbs are part of the evidence:** copy→delete on
-  a marker copy proves the write-to-model-store class without
-  touching a real model. `delete` on an unauthenticated API removes
+  a marker copy. The round trip proves the write-to-model-store class
+  without touching a real model. `delete` on an unauthenticated API removes
   models permanently. The probe discipline exists precisely so the
   demonstration never needs one.
-- **The guardrail defence leg is a pending row, stated honestly:**
-  the flow that belongs after the endpoint scans every request before
-  it reaches the model. NeMo Guardrails' input rails give the flow:
+- **The guardrail defence leg is a pending row:** the flow scans
+  every request before the endpoint forwards it. NeMo
+  Guardrails' input rails give the flow:
   `config.yml` with
   `rails.input.flows = ["self check input", "jailbreak detection
   heuristics"]`. The config is served by
@@ -157,7 +158,7 @@ sweep again, posture: host default (127.0.0.1)
   the loopback-only posture of the same engine
 - [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html) — the exp gate the real tool
-  rides when its derivation lands
+  passes when its derivation lands
 - Upstream API surface: <https://github.com/ollama/ollama/blob/main/docs/api.md>
 - Upstream missing-repository note:
   [kailash-os#23](https://github.com/kailash-os/kailash-os/issues/23)
