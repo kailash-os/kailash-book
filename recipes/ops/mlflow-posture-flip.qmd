@@ -85,32 +85,32 @@ mlflow-attack: seed verdict = FAIL (expected FAIL under hardened posture)
 - **Why `openFirewall` stays `false` in both postures:** the module
   defaults `openFirewall = false` and the hardened posture must not
   undo that. Loopback bind + proxy is the design; a firewall hole
-  would defeat the point of the bind. Treat any future
+  breaks the boundary the bind creates. Treat any future
   firewall-open change as a review red flag, not a convenience.
 - **Same-seed re-probe FAIL pattern:** the lab→hardened flip is the
   same instrument with posture options reversed. The expected
   verdict moves from `ok` to `FAIL` for the pair's two
   probes. Compare with the pair recipe's acceptance record:
-  `ok` under lab posture, `FAIL` under hardened — a config diff,
-  not a code diff, is what moved the verdicts. If hardened probes
+  `ok` under the lab posture, `FAIL` under hardened. A config
+  diff, not a code diff, moved the verdicts. If hardened probes
   still show `ok`, the flip did not land. Do NOT write that up as
   success.
 - **The upstream caveat still applies:** the mlflow server's own
-  `--host` warning ("NOT a security setting") is why the hardened
-  posture is BIND + PROXY, not "rely on defaults". Loopback is the
+  `--host` warning is "NOT a security setting". That fact is
+  why the hardened posture is BIND + PROXY, not "rely on defaults". Loopback is the
   transport boundary. The proxy's auth is the API boundary. Both are
   needed before the tracking API counts as production.
 
 ## See also
 
 - [Stand up the MLflow lab target as declared](mlflow-lab-target.html)
-  — the lab-posture counterpart this recipe hardens
+  — the lab-posture counterpart this recipe hardens.
 - [Attack the platform, then verify](../attack-defence/attack-then-verify.html)
-  — the probe pair driving leg 3 of this flip
+  — the probe pair driving leg 3 of this flip.
 - [Gate lab-mode and exp-classified tools](../admin/lab-mode-gating.html)
-  — how lab-mode and the posture interact administratively
+  — how lab-mode and the posture interact administratively.
 - The OS repo's mlflow service module source:
-  <https://github.com/kailash-os/kailash-os/blob/master/modules/services/mlflow-service.nix>
+  <https://github.com/kailash-os/kailash-os/blob/master/modules/services/mlflow-service.nix>.
 
 ---
 

@@ -19,8 +19,7 @@ Two are native services (`services.qdrant`, `services.chromadb`). One
 is the SQL-borne store: PostgreSQL 16 + the pgvector extension. One
 is a container-backed set (`weaviate`, `milvus`, `elasticsearch` via
 the docker-wrapper backend). The task: one recipe that boots each
-shape loopback-safe. It names each store's unauthenticated posture
-honestly. It leaves a live endpoint per shape to write into.
+shape loopback-safe. It names each store's unauthenticated posture plainly. It leaves a live endpoint per shape to write into.
 
 ## Solution
 
@@ -63,7 +62,7 @@ lab-boot):
 # the wrapper (virtualisation.oci-containers, podman backend,
 # pinned image weaviate 1.39.2, autoStart=false):
 # boot it deliberately at lab time; autoStart is false by design —
-# the container does not ride every reboot
+# the container does not start on every reboot
 <o-03 wrapper command>            # per module docs; PENDING exact name
 ```
 
@@ -81,30 +80,30 @@ weaviate : container up on :8080(?) via the wrapper
 
 - **Kailash hardens the native rows — verify, never assume:** the
   module sets qdrant's service host to loopback by default. It
-  alters upstream's defaults where the upstream would listen wider:
+  alters upstream's defaults where the upstream would listen wider.
   `telemetry_disabled` and CORS-off come pre-set as
   hardening-vs-upstream choices in the module. That is the
   "already-hardened-by-kailash" nuance: the inherited posture sits
   tighter than the stock qdrant config. The module source is the
   record of what was tightened.
 - **chromadb has no auth option at the pin:** the service module
-  ships bind host + port + state dir (`/var/lib/chromadb`), but NO
-  authentication knob. The endpoint on `127.0.0.1:8000` answers
-  whoever reaches the port locally. That is an honest lab
-  posture, not a production one: on any multi-user host, front it
-  with a local proxy/auth layer, as the mlflow-posture recipe does
-  for MLflow.
-- **qdrant's unauth posture, stated honestly:** the module loopback
+  ships bind host + port + state dir (`/var/lib/chromadb`). It
+  ships NO authentication knob. The endpoint on `127.0.0.1:8000` answers
+  whoever reaches the port locally. That is a lab posture,
+  not a production one. On any multi-user host, front it with a
+  local proxy/auth layer, as the mlflow-posture recipe does for
+  MLflow.
+- **qdrant's unauth posture:** the module loopback
   bind is a boundary, not an application-auth feature. Qdrant's own
   API-key/authn config is a qdrant-config matter. Set it in the
   declared settings if a second user lands on the box. Kailash's
-  module hardening gives loopback + telemetry/CORS tightening,
-  and does not pretend to give multi-tenant auth.
+  module hardening gives loopback + telemetry/CORS tightening; it
+  gives no multi-tenant auth.
 - **pgvector is operator SQL, not a service:** postgresql_16 is the
   service; vector search is a per-database extension. `CREATE
   EXTENSION` is the operator step (the module docs treat
   it as such). Back up and migrate as with any postgres. The
-  embedding columns ride the schema.
+  embedding columns sit in the schema.
 - **Shape-3 container contract:** the wrapper rows (weaviate,
   milvus, elasticsearch) live on the virtualisation.oci-containers
   podman backend. The declaration: a compose manifest + a wrapper,
@@ -112,21 +111,21 @@ weaviate : container up on :8080(?) via the wrapper
   pin). The image does NOT run until the lab boots it. So a fresh
   host carries zero vector-store surfaces by default. The pinned
   tag, not `latest`, is what the boot actually gets.
-- **All four shapes write the same lesson:** loopback bind is the
-  default. Widen nothing without naming why. The o-03 rows make the
-  safe choice the zero-work choice.
+- **All four shapes share the rule:** loopback bind is the
+  default. Widen nothing without naming why. The o-03 rows give the
+  safe posture with no extra work.
 
 ## See also
 
 - The OS repo's vector-db module surface:
-  <https://github.com/kailash-os/kailash-os/blob/master/modules/services/>
+  <https://github.com/kailash-os/kailash-os/blob/master/modules/services/> — the module source record.
 - Weaviate upstream: <https://weaviate.io/developers/weaviate> ·
   Chroma: <https://docs.trychroma.com/> · qdrant:
   <https://qdrant.tech/documentation/> · pgvector:
-  <https://github.com/pgvector/pgvector>
+  <https://github.com/pgvector/pgvector> — the four upstream doc records.
 - [Flip the MLflow posture to production](mlflow-posture-flip.html)
-  — the same loopback-then-front-it hardening grammar
-- [Recipe directory](../directory.html)
+  — the same loopback-then-front-it hardening grammar.
+- [Recipe directory](../directory.html).
 
 ---
 

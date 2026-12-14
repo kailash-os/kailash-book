@@ -91,20 +91,20 @@ Expected output shape (abridged, shapes not transcripts):
   port 22 on a fresh headless-agent boot.
 - **Grants, in their own words:**
   - deny-by-default: a capability is not present unless a holder
-    grants it;
+    grants it.
   - `notAfter` REQUIRED for any non-`readOnly` holder: standing
-    write/execute grants expire, by construction;
+    write/execute grants expire, by construction.
   - the grant system NEVER bypasses the double-key lab-mode gate.
     An exp tool stays exp-gated even for an agent holding a grant.
 - **Gate wrap applies to grants too:** the o-07 exp MCP rows,
   post-os#210: `kailash-mcp`, `mcp-kali-server`, `hexstrike-ai`,
   `mcpoison`. The pre-#210 container-deliverable row was a phantom,
-  removed. The rows ride the SAME
+  removed. The rows sit behind the SAME
   `kailash.safety.extraTools` gate-wrap as any exp row. Opening
   them is a declared, double-key act, not a grant-holder act.
 - **mcp-inspector is the safe surfacing:** it is the one o-07 row
   that is NOT exp-gated. The flow: upstream's own `npx
-  @modelcontextprotocol/inspector`. It is the honest default for an
+  @modelcontextprotocol/inspector`. It is the default for an
   agent host whose MCP needs are inspection, not capability
   expansion.
 - **Responsible automation:** the grants store is the audit trail.
@@ -115,15 +115,15 @@ Expected output shape (abridged, shapes not transcripts):
 ## See also
 
 - [Boot a verified release image](../getting-started/first-image.html)
-  — the download/verification chain for the qcow2
+  — the download/verification chain for the qcow2.
 - [Choose between minimal, redteam-ai, full and
   headless-agent](../getting-started/choose-your-profile.html) —
-  when this profile is the right one
+  when this profile is the right one.
 - [Gate lab-mode and exp-classified tools](../admin/lab-mode-gating.html)
-  — the gate grants never bypass
+  — the gate grants never bypass.
 - The OS spec's headless-agent + grants chapters:
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>
-- mcp-inspector upstream: <https://modelcontextprotocol.io/>
+  <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>.
+- mcp-inspector upstream: <https://modelcontextprotocol.io/>.
 
 ---
 

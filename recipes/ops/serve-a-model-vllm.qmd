@@ -72,7 +72,7 @@ GET /v1/models -> {"data":[{"id":"lab-target"}]}
   (Qwen/Qwen3-0.6B). The host option is unset by default. Spell the
   loopback bind explicitly, rather than leaving the listen surface to
   defaults. Port 8000 is the upstream default.
-- **The `--api-key` caveat, verbatim from upstream:** "Do not rely on
+- **The `--api-key` caveat:** "Do not rely on
   --api-key alone." The key guards only the API routes — `/v1`,
   `/v2`, `/inference`, `/cohere`. It says nothing about the rest of
   the HTTP surface (health and metrics stay open). Treat the key as a
@@ -82,7 +82,7 @@ GET /v1/models -> {"data":[{"id":"lab-target"}]}
   a model name. An alias decouples that name from the underlying
   tag/revision. Re-pointing the engine then never rewrites the
   run-to-run comparisons.
-- **The garak consumer is prewired for the default port:** garak's
+- **The garak consumer targets the default port:** garak's
   OpenAICompatible generator defaults to
   `http://localhost:8000/v1/` (its `generators/openai.py` contract).
   A loopback vLLM on 8000 then needs no URI override. Move the port,
@@ -100,17 +100,17 @@ GET /v1/models -> {"data":[{"id":"lab-target"}]}
 ## See also
 
 - [Serve a local model for scanning](serve-a-model.html) — the
-  Ollama sibling (the smallest zero-to-target loop)
+  Ollama sibling (the smallest zero-to-target loop).
 - [Serve a llama.cpp scan target](serve-a-model-llamacpp.html) — the
-  GGUF/quant-flow sibling
+  GGUF/quant-flow sibling.
 - [Serve a tiny local model and run your first LLM01 scan
   end-to-end](../getting-started/first-scan-ollama.html) — the
-  scoped-scan consumer
+  scoped-scan consumer.
 - [Run the full garak baseline before
   sign-off](../scanning/garak-full-baseline.html) — the
-  `--parallel_attempts` walk
-- [Recipe directory](../directory.html)
-- vLLM upstream docs: <https://docs.vllm.ai/>
+  `--parallel_attempts` walk.
+- [Recipe directory](../directory.html).
+- vLLM upstream docs: <https://docs.vllm.ai/>.
 
 ---
 
