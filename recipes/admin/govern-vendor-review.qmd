@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tool | your review workflow (NO kailash governance pack exists — see below) |
+| Tool | your review workflow (no kailash governance pack exists) |
 | Section | Administrator |
 | Level | medium |
 | Time | ~1 h for a first review pass |

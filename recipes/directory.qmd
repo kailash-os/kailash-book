@@ -77,7 +77,7 @@ build time — this page is a generated artifact, never hand-counted.
 | [Opt in to the C-7 signal/SDR pack](admin/data-pack-sdr-c07.html) | easy | kailash (C-7 kailash-data.* SDR pack) |
 | [refresh wordlists and data packs](admin/data-packs.html) | easy | kailash (kailash-data.* packs) |
 | [establish a fairness/robustness baseline for a deployed model](admin/fairness-eval-baseline.html) | medium | fairlearn + aif360 + robustbench + lm-eval-harness + deepeval + giskard (D-3 rows, safe) |
-| [govern a GenAI vendor with a review workflow](admin/govern-vendor-review.html) | medium | your review workflow (NO kailash governance pack exists — see below) |
+| [govern a GenAI vendor with a review workflow](admin/govern-vendor-review.html) | medium | your review workflow (no kailash governance pack exists) |
 | [Rehearse an AI incident with the playbook packs](admin/incident-playbooks.html) | medium | chainsaw · hayabusa · sigma-cli (the pre-#210 playbook-pack row was phantom-origin — removed; is recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
 | [Inventory which tools are exp-gated on this host](admin/lab-mode-gate-inventory.html) | easy | kailash (gate-state record + landed CLI slice) |
 | [gate lab-mode and exp-classified tools](admin/lab-mode-gating.html) | medium | kailash (safety classes, lab gate) |
