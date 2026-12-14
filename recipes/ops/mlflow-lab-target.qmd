@@ -62,8 +62,8 @@ Expected output shape (abridged, shapes not transcripts):
   2. the backend store ships as
      `sqlite:///var/lib/kailash-mlflow/mlflow.db` in the module's
      state dir. It is a lab-sized, single-node store, not a managed
-     database;
-  3. the module asserts the two posture options are mutually
+     database.
+  3. The module asserts the two posture options are mutually
      exclusive (`labReachable` with any explicit `host` is refused
      at eval). The lab posture cannot silently co-exist with a
      tightened bind.
@@ -71,17 +71,17 @@ Expected output shape (abridged, shapes not transcripts):
   pair recipes assume. Real port 5000, real unauthenticated tracking
   API, real artefact store — on an isolated lab segment.
 - **Why loopback-by-default is not a security setting upstream:** the
-  `mlflow` server CLI's `--host` default binds `127.0.0.1`, and
-  upstream's own server README warns, verbatim:
+  `mlflow` server CLI's `--host` default binds `127.0.0.1`.
+  Upstream's own server README warns, verbatim:
   "**The default bind is 127.0.0.1. If you wish to publicly expose
   your server, either change the host or use a reverse proxy on your
   side. It is NOT a security setting.**" In other words: the default
-  bind is a convenience default, not a control — and the module's
+  bind is a convenience default, not a control. The module's
   `labReachable` flip is the documented, reviewable way the lab
   posture opens. Keep that phrasing in mind when reading lab
   configurations of any tool.
 - **Where the isolated-segment boundary comes from:** the lab VM's
-  qemu user-net / NAT segment is the perimeter — the target is
+  qemu user-net / NAT segment is the perimeter. The target is
   dangerous to share beyond it. Read the book's
   [responsible-use](https://github.com/kailash-os/kailash-os/blob/master/docs/responsible-use.md)
   stance. A lab target is an attack surface created for
@@ -93,15 +93,15 @@ Expected output shape (abridged, shapes not transcripts):
 ## See also
 
 - [Flip the MLflow posture to production](mlflow-posture-flip.html)
-  — the loopback-only + reverse-proxy counterpart
+  — the loopback-only + reverse-proxy counterpart.
 - [Attack the platform, then verify](../attack-defence/attack-then-verify.html)
-  — the probe pair that runs AGAINST this target
+  — the probe pair that runs AGAINST this target.
 - [Gate lab-mode and exp-classified tools](../admin/lab-mode-gating.html)
-  — the exp-classification context around lab tooling
+  — the exp-classification context around lab tooling.
 - The OS spec's MLflow lab target spec:
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>
+  <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>.
 - The OS repo's mlflow service module source:
-  <https://github.com/kailash-os/kailash-os/blob/master/modules/services/mlflow-service.nix>
+  <https://github.com/kailash-os/kailash-os/blob/master/modules/services/mlflow-service.nix>.
 
 ---
 

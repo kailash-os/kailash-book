@@ -30,7 +30,7 @@ Work the stack row by row; `uv` manages every environment:
 kailash info langgraph
 kailash info crewai
 
-# 1. interpreter + env (python 3.13 rides the pinned stack)
+# 1. interpreter + env (the pinned stack carries python 3.13)
 uv self list        # (uv is the manifest row; 0.11.x at the pin)
 uv init agents-lab && cd agents-lab
 uv python install 3.13
@@ -69,41 +69,41 @@ my-crew/
 
 ## Discussion
 
-- **Why uv and not pip-by-hand:** the o-05 rows version against each
-  other (langchain 1.2.15, langgraph 1.1.10, crewai 1.14.4 and
-  autogen's sub-packaging at the pin). A locked, per-project
+- **Why uv and not pip-by-hand:** the o-05 packages are versioned
+  against each other. The pin carries langchain 1.2.15, langgraph 1.1.10, crewai
+  1.14.4 and autogen's sub-packaging. A locked, per-project
   environment is the cheapest way to keep those pins reproducible.
-  uv 0.11.x also carries the `uv tool` flow crewai prefers. One
-  python (3.13) across the lab keeps `uv sync` honest.
-- **Import smoke rides CI in this book:** the guide's CI runs the
-  same check as step 5 (import of each landed framework package).
-  The hand-run closes the gap between "the package downloaded"
+  uv 0.11.x also carries the `uv tool` flow that crewai's CLI flow uses. One
+  python (3.13) across the lab keeps `uv sync` reproducible.
+- **Import smoke is a CI check in this book:** the guide's CI runs
+  the same check as step 5. The step-5 check imports each landed
+  framework package.
+  The hand-run proves the difference between "the package downloaded"
   and "the stack imports". Any smoke failure is a pin problem —
   read the lock, not the network.
-- **The autogen maintenance-mode note, honestly:** upstream marks
+- **The autogen maintenance-mode note:** upstream marks
   some autogen subpackages in maintenance mode (the main project's
-  own communication). The row still ships: agentchat + ext[openai]
+  own communication). The row is still in the catalogue: agentchat + ext[openai]
   install cleanly via
-  `uv sync --all-extras`. The honest posture:
+  `uv sync --all-extras`. The posture in this book:
   pin by version, keep surfaces small. Treat upstream's
   maintenance-mode announcements as a real signal — do not build a
   new multi-year surface on a maintenance-mode subpackage.
 - **crewai is JSON-first by design:** the `crewai create crew`
-  scaffold keeps crew definitions as config (YAML/JSON), with
-  `crewai install && crewai run` as the flow. The CLI is the
+  scaffold keeps crew definitions as config (YAML/JSON).
+  `crewai install && crewai run`. The CLI is the
   manifest's declared surface — not a library-only import.
-- **The exp MCP rows stay gated — this recipe touches them not at
-  all:** this recipe never touches the exp MCP rows. The o-07 exp
-  faces: `kailash-mcp`, `mcp-kali-server`,
+- **The exp MCP rows stay gated:** this recipe never touches the exp MCP rows. The o-07 exp
+  rows: `kailash-mcp`, `mcp-kali-server`,
   `hexstrike-ai`. The pre-#210 container-deliverable row was a
   phantom deliverable, removed per os#210. The class is
-  `safety.level: exp`. They install only
+  `safety.level: exp`. The rows install only
   through the double-key lab gate and its wrapped paths (see
   [Gate lab-mode and exp-classified tools](../admin/lab-mode-gating.html)).
   Every row is gate-wrapped via
   `kailash.safety.extraTools`. An o-05 lab that "works"
-  with an exp row un-wrapped breaks on any hardened host. Keep
-  the gate in the loop. Name the row's gate status in the lab
+  with an exp row un-wrapped breaks on any hardened host. Do not unwrap the gate.
+  Name the row's gate status in the lab
   notes.
 - **langgraph's install surface:** the row is the pip/uv package
   (`uv add langgraph`), with no CLI — its recipes are graph-as-code.
@@ -111,14 +111,14 @@ my-crew/
 ## See also
 
 - [Gate lab-mode and exp-classified tools](../admin/lab-mode-gating.html)
-  — the exp gate the MCP rows ride
+  — the exp gate around the MCP rows.
 - mcp-inspector (the safe o-07 row) docs:
-  <https://modelcontextprotocol.io/docs/tools/inspector>
+  <https://modelcontextprotocol.io/docs/tools/inspector>.
 - langgraph upstream: <https://langchain-ai.github.io/langgraph/>
   · crewai: <https://docs.crewai.com/> · autogen:
   <https://microsoft.github.io/autogen/> · uv:
-  <https://docs.astral.sh/uv/>
-- [Recipe directory](../directory.html)
+  <https://docs.astral.sh/uv/>.
+- [Recipe directory](../directory.html).
 
 ---
 

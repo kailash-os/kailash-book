@@ -49,17 +49,17 @@ curl http://127.0.0.1:11434/api/generate \
 
 What success looks like:
 
-- the root endpoint answers `Ollama is running`
+- the root endpoint answers `Ollama is running`.
 - the generate call returns a JSON object with a `response` field
-  (the model's answer) — round-trip proven
+  (the model's answer) — round-trip proven.
 - the server socket is bound to `127.0.0.1`, not `0.0.0.0`
-  `netstat` / `lsof` on port 11434 shows the loopback bind
+  `netstat` / `lsof` on port 11434 shows the loopback bind.
 
 ## Discussion
 
 - **Why Ollama first:** the manifest lists it as the primary local
-  serving home (native packaging, safety `safe`, category o-04 with
-  o-02 as secondary). vLLM (o-02) is the high-throughput engine for
+  serving home. The row: native packaging, safety `safe`, category
+  o-04 with o-02 as secondary. vLLM (o-02) is the high-throughput engine for
   parallel probe load — garak's parallel-hint path. Ollama is
   the smallest verified loop from zero to a target.
 - **Why loopback binding is mandatory:** a target endpoint is
@@ -75,7 +75,7 @@ What success looks like:
 - **Streaming off:** the `stream:false` generate call returns one
   JSON object — simpler to assert in health checks than a stream.
 - **The scan's target grammar:** garak consumes this endpoint with
-  `--target_type ollama --target_name <model>` — see
+  `--target_type ollama --target_name <model>`. See
   [Scan a self-hosted model for prompt-injection
   resistance](../scanning/garak-full-baseline.html).
 - **vLLM variant:** same shape, different engine — `vllm serve`
@@ -86,10 +86,10 @@ What success looks like:
 
 - [Scan a self-hosted model for prompt-injection
   resistance](../scanning/garak-full-baseline.html) — the
-  consumer of this endpoint
+  consumer of this endpoint.
 - Ollama upstream docs: <https://ollama.com/> · vLLM upstream docs:
-  <https://docs.vllm.ai/>
-- [Recipe directory](../directory.html)
+  <https://docs.vllm.ai/>.
+- [Recipe directory](../directory.html).
 
 ---
 

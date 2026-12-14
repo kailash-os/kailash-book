@@ -23,8 +23,8 @@ repeat as a regression check after every app or config change.
 
 promptfoo is the catalogue's eval-and-red-team CLI for exactly this.
 It generates adversarial test cases against a described target. It
-runs them as an eval. It renders a vulnerability report. Its manifest
-row is **bespoke** packaging: a pinned binary in the Kailash closure.
+runs them as an eval. It renders a vulnerability report. The
+packaging is **bespoke**: a pinned binary in the Kailash closure.
 The safety class is **requires-target** (like every scanner here: it
 refuses to self-fire).
 
@@ -36,8 +36,8 @@ quick-start:
 ```bash
 # 1. Confirm the manifest row, then the pinned binary on PATH
 kailash info promptfoo
-#    -> layer a-02, MIT, bespoke, safety requires-target; the row is the
-#       packaging record (pkgs/promptfoo, update:weekly)
+#    -> layer a-02, MIT, bespoke, safety requires-target
+#       (pkgs/promptfoo, update:weekly)
 promptfoo --version
 #    -> the packaged build's own gate ran this call at build time;
 #       the pinned version prints as the build version string
@@ -87,7 +87,7 @@ promptfoo redteam run -c promptfooconfig.yaml -j <concurrency> \
 promptfoo redteam report
 ```
 
-Expected output shape (abridged):
+Output shape (abridged; values as placeholders):
 
 ```
 Generating test cases...
@@ -112,9 +112,9 @@ eval` writes csv/html/json/jsonl/txt/xml/yaml/yml/junit.xml.
 ## Discussion
 
 - **Why the pinned binary and not `npx promptfoo@latest`:** upstream's
-  quick-start targets the latest tag. The Kailash contract: the lock
-  is the product — the manifest row (bespoke, `update:weekly`) pins
-  the exact build, and `kailash doctor` reports its provenance.
+  quick-start targets the latest tag. The Kailash contract pins the
+  exact build. The manifest row (bespoke, `update:weekly`) is the
+  pin's record, and `kailash doctor` reports its provenance.
   Upstream's `pip install promptfoo` / `brew` paths are equally
   off-contract on this OS. The packaged `promptfoo` is the surface.
 - **Why scope the plugins:** the default plugin set is broad (base
@@ -123,9 +123,9 @@ eval` writes csv/html/json/jsonl/txt/xml/yaml/yml/junit.xml.
   the question at hand. It keeps the API cost of generative plugins
   bounded. Drop the flag for the full baseline before the assessment
   sign-off.
-- **Generation is itself a model call:** an attack-generation model
-  gives the adversarial probes (`--provider` defaults to promptfoo's
-  red-team model at the pin). Some setups route generation through
+- **Generation is itself a model call.** An attack-generation model
+  gives the adversarial probes. `--provider` defaults to promptfoo's
+  red-team model at the pin. Some setups route generation through
   promptfoo's remote service (`--remote`). That is a data-egress
   decision. Make it deliberately. The loopback endpoint from
   [Serve a local model for scanning](../ops/serve-a-model.html) serves
@@ -133,10 +133,10 @@ eval` writes csv/html/json/jsonl/txt/xml/yaml/yml/junit.xml.
   `ollama:chat:<model>` provider id (verified in the pinned provider
   source).
 - **The manifest row is the OWASP record:** the row maps promptfoo to
-  **LLM01** — prompt injection — in both Top-10 epochs. Upstream's
+  **LLM01**, prompt injection, in both Top-10 epochs. Upstream's
   plugin catalogue covers adjacent classes (`excessive-agency`,
   `prompt-extraction`). It also exposes an `owasp:llm` compliance
-  view. The manifest row's map is what Kailash recorded for the tool.
+  view. The manifest row carries Kailash's record for the tool.
   Tag-driven Top-10 collection pages build from these row mappings.
 - **requires-target, not exp:** most ATTACK rows carry the lighter
   gate. The tool runs freely with a declared target. The exp-class

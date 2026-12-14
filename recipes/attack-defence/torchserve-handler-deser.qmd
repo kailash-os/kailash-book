@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | plain curl probe sweep over TorchServe's management/inference API (A-7 pairing instrument) ↔ `torchserve` (O-2 lab target) + observability rows — the aspirational attack-tool name rides the os#210 registry |
+| Tools | plain curl probe sweep over TorchServe's management/inference API (A-7 pairing instrument) ↔ `torchserve` (O-2 lab target) + observability rows — the aspirational attack-tool name is recorded in the os#210 registry |
 | Section | Attack–defence pairs |
 | Level | hard |
 | Time | ~60 min (surface audit + CVE posture map + flip) |
@@ -16,7 +16,7 @@ toc-title: Recipe
 
 TorchServe is the model server where the unauthenticated-surface class
 became an executable class. Management actions — register a model,
-delete a model, change its default version — ride a second port
+delete a model, change its default version — use a second port
 (:8081, management). The port's default bind is loopback. The
 register-and-download shape is the dangerous one. With `allowed_urls`
 set broadly, the `POST /models` request takes a `url` parameter. The
@@ -30,7 +30,7 @@ CVE-2024-35199 exposes the gRPC management/inference plane on all
 interfaces (fixed 0.11.0). Upstream's banner states the maintenance
 posture: "Limited Maintenance — no planned security patches". The
 manifest maps the surface to OWASP LLM02 + LLM10 and the published
-ATLAS matrix. The pre-#210 paired attack row rode the same mapping
+ATLAS matrix. The pre-#210 paired attack row carried the same mapping
 (phantom-upstream, removed — os#210). The task: a reproducible audit
 that maps the surface. It proves WHICH flag closes each leg. It never
 fires a transcript-grade payload.
@@ -57,7 +57,7 @@ payload firing, no invented transcript:
 # 2. FIRST GATE CHECK — token auth, the default-on gate:
 curl -s -o /dev/null -w '%{http_code}\n' http://<target>:8081/models
 #    -> 401 (token-gated management API, the module default)
-#    the token rides the request as X-Api-Key; fetch it the way
+#    the token goes on the request as X-Api-Key; fetch it the way
 #    torchserve writes it at boot (key file path per your launch).
 
 # 3. THE SHAPE (management register — the RCE class, NOT executed):
@@ -73,7 +73,7 @@ curl -fsS -X POST 'http://<target>:8081/models?url=<mar-url>&handler=<handler>&b
 #    -> the probe demonstrates the SHAPE; firing it (a real crafted
 #       .mar at a real allowed_urls) is outside the audit's need and
 #       outside the responsible-use line. The shape itself + which
-#       flags close it IS the finding.
+#       flags close it is the finding.
 
 # 4. THE CLOSING MAP (each leg → its flag):
 #      leg "management reachable at all"
@@ -121,18 +121,17 @@ sweep again, hardened posture (defaults + loopback mgmt)
 ## Discussion
 
 - **Why the shape without a transcript:** the RCE chain (remote `.mar`
-  fetch → handler execution) is a real exploit technique with real
-  CVEs behind it. A cookbook transcript of a fired payload is a
-  public exploit walkthrough. The audit form — shape, flag map,
+  fetch → handler execution) is real, with published CVEs. A
+  cookbook transcript of a fired payload is a public exploit
+  walkthrough. The audit form — shape, flag map,
   posture flip — is the defensible lab discipline. The A-7 discipline
   across this book (see [Attack the platform, then
   verify](attack-then-verify.html)) exists exactly for surfaces of
   this class. The rules: no invented transcript, verdict discipline,
   diff as evidence.
-- **The CVE map with fix versions (the audit's backbone):**
+- **The four CVEs with fix versions:**
   - **CVE-2023-43654 (CVSS 10.0, fixed 0.8.2):** the
-    `allowed_urls` → remote `.mar` download → registration RCE chain
-    — the reason this recipe is Level hard.
+    `allowed_urls` → remote `.mar` download → registration RCE chain.
   - **CVE-2023-48299 (fixed 0.9.0):** ZipSlip traversal on archive
     upload — path escape via crafted archive entries.
   - **CVE-2024-35198 (fixed 0.11.0):** `..`-bypass of `allowed_urls`
@@ -144,15 +143,16 @@ sweep again, hardened posture (defaults + loopback mgmt)
   discipline, auth ON, model-API off, tightened allowed_urls, and a
   version at/after the fixes. Check `torchserve --version` and the
   pin against the list.
-- **Why the version check is part of the flip:** TorchServe sits in
+- **Why the version check is part of the flip:** TorchServe is in
   "Limited Maintenance — no planned security patches" (upstream
   banner). Waiting for the next fix is not a plan. The closing map
-  carries the load. A pin at/after 0.11.0 closes the four CVEs above.
+  is then the active control. A pin at/after 0.11.0 closes the four
+  CVEs above.
   The operational flags + binds close the CLASS. The manifest carries
-  torchserve as an O-2 row (lab target). The audit leg is the
-  recipe's honest shape. Demonstrate exposure in a controlled lab.
+  torchserve as an O-2 row (lab target). The recipe stays in the
+  audit posture. Demonstrate exposure in a controlled lab.
   Close it by configuration. Diff the sweeps.
-- **The observability defence leg is a pending row, stated honestly:**
+- **The observability defence leg is a pending row:**
   Langfuse is the trace destination the manifest owns for LLM
   telemetry. Surfaces: OTel endpoint `/api/public/otel`,
   `OTEL_EXPORTER_OTLP_HEADERS` carrying `Basic <pk-lf-…>:<sk-lf-…>`,
@@ -166,10 +166,10 @@ sweep again, hardened posture (defaults + loopback mgmt)
   attack manifest row was a PHANTOM. Its claimed kailash-os
   upstream was never created. The os#210 audit removed it
   (2026-10-14; https://github.com/kailash-os/kailash-os/issues/210 —
-  the name rides the registry). The probe leg runs with base-system
-  curl — nothing invented. A real A-7 tool re-enters via the os#210
-  rebuild contract through the double-key lab gate (walk:
-  [Gate lab-mode and exp-classified
+  the name is recorded in the registry). The probe leg runs with
+  base-system curl — nothing invented. A real A-7 tool re-enters via
+  the os#210 rebuild contract. It installs through the double-key lab
+  gate (walk: [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html)).
 - **This is the transferable pattern** (lab target up → shape
   audits → posture flip → same probes → diff). Origin walk:
@@ -183,7 +183,7 @@ sweep again, hardened posture (defaults + loopback mgmt)
   the model-surface analog; the O-2 serving lane
 - [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html) — the exp gate the real tool
-  rides when its derivation lands
+  passes when its derivation lands
 - Upstream server docs: <https://github.com/pytorch/serve>
 - TorchServe security docs:
   <https://github.com/pytorch/serve/blob/master/docs/configuration.md>

@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tools | plain curl probe sweep over the KServe v2 HTTP protocol (A-7 pairing instrument) ↔ `triton-inference-server` (O-2 lab target) + observability rows — the aspirational attack-tool name rides the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210) |
+| Tools | plain curl probe sweep over the KServe v2 HTTP protocol (A-7 pairing instrument) ↔ `triton-inference-server` (O-2 lab target) + observability rows — the aspirational attack-tool name is recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210) |
 | Section | Attack–defence pairs |
 | Level | medium |
 | Time | ~40 min (boot + probe sweep + posture flip) |
@@ -16,7 +16,7 @@ toc-title: Recipe
 
 A Triton Inference Server speaks the KServe v2 protocol on three
 default ports — HTTP 8000, gRPC 8001, metrics 8002. The control
-surface rides the SAME HTTP port as inference. With the right shaped
+surface shares the SAME HTTP port as inference. With the right shaped
 POST, an unauthenticated client loads or unloads models from the
 declared model-repository path. The verbs: `POST
 /v2/repository/models/<model>/load|unload` alongside
@@ -30,7 +30,7 @@ a phantom — removed, os#210. The protocol facts here stand on
 upstream Triton docs, not the removed row. The task: demonstrate the
 exposure against the lab-booted server. The posture:
 `triton-inference-server` ships as a docker-wrapper row (podman,
-`autoStart=false`). A-7 never rides this shape — the attack side
+`autoStart=false`). A-7 never runs in this shape — the attack side
 drives the shapes from the base system at a booted target. Then flip
 the posture closed and see the probe results invert.
 
@@ -44,7 +44,7 @@ Two legs, one sweep, shape-for-shape:
 #    -> packaging docker-wrapper (podman), autoStart=false, pin
 #       semitechnologies/weaviate:1.39.2-style Shape-3 row (image
 #       per upstream's quickstart container). Lab boot = turning the
-#       backend on; the A-7 attack tooling NEVER rides inside that
+#       backend on; the A-7 attack tooling NEVER runs inside that
 #       container — probes run from the base system at the port.
 #    Minimal lab posture for the exposed leg (isolated lab segment:
 #      docker run --rm --gpus all --shm-size=256m -p 8000:8000 \
@@ -137,38 +137,39 @@ sweep again, hardened posture (loopback-publish + flags)
   upstream was never created. The os#210 audit (2026-10-14)
   removed it entirely
   ([kailash-os#210](https://github.com/kailash-os/kailash-os/issues/210);
-  the name rides the registry there). The probe leg runs the verified
-  KServe v2 shapes against the booted target with the base system
+  the name is recorded in the registry there). The probe leg runs
+  the verified KServe v2 shapes against the booted target with the base system
   only — nothing invented. A real A-7 tool re-enters later via the
-  os#210 rebuild contract and installs through the double-key lab
+  os#210 rebuild contract. It installs through the double-key lab
   gate (walk: [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html)).
-- **Shape 3 is why the lab leg looks the way it does:** the
+- **Shape 3 sets the lab leg:** the
   triton-inference-server row is a docker-wrapper row — podman,
   `autoStart=false`, a pinned upstream container. In this book's
   packaging grammar, that is the Shape-3 posture (the packaging shape
   documented in docs/guide/o-03-docker-wrapper-stores.md). The A-7
-  attack tooling NEVER rides inside that shape ("A-7 never in
+  attack tooling NEVER runs inside that shape ("A-7 never in
   this shape" is the packaging note's line verbatim). The A-7 attack
-  rides a lab-booted container target, while native attack tooling
-  stays out of the container. The boot IS the lab posture: turning
-  the backend on is what makes the target answer.
+  side drives the booted container target from the base system. The
+  boot is the lab posture: turning the backend on makes the target
+  answer.
 - **The load/unload verbs are the pair's core:** enumeration shows
   what is served. Inference shows what it returns. The repository
-  control pair changes what is served — unload the model and the
-  same inference shape fails, load it back and it answers again.
+  control pair changes what is served. Unload the model: the same
+  inference shape fails. Load it back: it answers again.
   That toggle is the LLM10 evidence: control surface on the same
   unauthenticated port as the data surface.
-- **The BETA gate is honest about being BETA:** `--http-restricted-api`
+- **The BETA gate is a BETA surface:** `--http-restricted-api`
   (with its restricted key/value) is upstream's Beta restricted-API
   mechanism. The gate is real: a Beta surface is not a hardened
   perimeter. The bind + firewall remain the
-  load-bearing controls. vLLM's identical story (key never covered
-  everything) is a different server with the same lesson: perimeter
-  beats flag.
-- **The observability defence leg is a pending row, stated honestly:**
-  Phoenix (Arize) is the trace destination: OTLP/HTTP exporter to
-  `:6006/v1/traces` (gRPC :4317), server via `phoenix serve`.
+  main controls. vLLM carries the same design (its key never covered
+  every route). The lesson: the perimeter closes what
+  the flag does not.
+- **The observability defence leg is a pending row:**
+  Phoenix (Arize) is the trace destination. The export: OTLP/HTTP
+  exporter to `:6006/v1/traces` (gRPC :4317), server via `phoenix
+  serve`.
   Evidently is the report layer — `Report`/`DataDefinition` +
   column descriptors over captured request logs. The layer gives the
   drift/data-quality view that makes an unexplained inference spike
@@ -190,7 +191,7 @@ sweep again, hardened posture (loopback-publish + flags)
   the model-surface analog; the O-2/O-4 serving lane
 - [Gate lab-mode and exp-classified
   tools](../admin/lab-mode-gating.html) — the exp gate the real tool
-  rides when its derivation lands
+  passes when its derivation lands
 - Upstream quickstart + HTTP/REST protocol docs:
   <https://github.com/triton-inference-server/server/blob/main/docs/getting_started/quickstart.md>
 - Upstream restricted-API (BETA) surface:
