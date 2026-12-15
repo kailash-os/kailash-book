@@ -16,14 +16,15 @@ toc-title: Recipe
 ## Problem
 
 Tools whose manifest row reads `safety.level: exp` ship in the
-catalogue. The class: experimental
-code-execution surfaces like `hexstrike-ai` or the `kailash-mcp`
-server face. The tools must be unreachable by default. (The pre-#210
-documentation used the paired attack row as the
-demo name; that row was phantom-upstream and removed —
-[kailash-os#210](https://github.com/kailash-os/kailash-os/issues/210).) The task: demonstrate the gate
-actually works on the host. A bare run refuses. A half-opened gate
-refuses. Only the deliberate double opt-in fires the tool.
+catalogue. The class: experimental code-execution surfaces like
+`hexstrike-ai` or the `kailash-mcp` server face. The tools must be
+unreachable by default. (The pre-#210 documentation used the paired
+attack row as the demo name. That row was phantom-upstream and
+removed — see
+[kailash-os#210](https://github.com/kailash-os/kailash-os/issues/210).)
+The task: prove the gate actually works on the host. A bare run
+refuses. A half-opened gate refuses. Only the deliberate double
+opt-in fires the tool.
 
 ## Solution
 
@@ -58,13 +59,13 @@ KAILASH_LAB_MODE=1 hexstrike-ai --help
 
 What success looks like:
 
-- step 2 fails (host lab-off: the shell key alone is refused)
-- step 4 fails (host lab-on: the missing shell key is refused)
-- step 5 succeeds, and every refusal cites the responsible-use doc
-- step 1's state file lists the wrapped tools the closure carries
-- the parity validator consumes it and independently re-parses the
-  manifest
-- that check proves the wrapper set matches the exp row set
+- step 2 fails (host lab-off: the shell key alone is refused).
+- step 4 fails (host lab-on: the missing shell key is refused).
+- step 5 succeeds, and every refusal cites the responsible-use doc.
+- step 1's state file lists the wrapped tools the closure carries.
+- the parity validator consumes it and re-parses the manifest
+  independently.
+- that check proves the wrapper set matches the exp row set.
 
 ## Discussion
 
@@ -73,15 +74,14 @@ What success looks like:
   declaration). The shell key is an in-the-moment, per-invocation
   decision. Gate state commits to the closure — a rebuild without the
   host key removes the gate's open path entirely.
-- **Gate data flows from the manifest, never a hand-copy:** the
-  exp-id list is scanned at eval from the declared manifest surfaces.
-  The packaging-side generator emits the wrapper for every
-  `safety.level: exp` row — the manifest row IS the routing record.
+- **Gate data comes from the manifest, never a hand-copy:** the
+  exp-id list scans at eval from the declared manifest surfaces. The packaging-side generator emits the wrapper for every
+  `safety.level: exp` row — the manifest row is the routing record.
   The parity validator re-parses the manifest with an independent
   implementation and proves coverage. A deliberately broken fixture
   is refused (proven in CI by construction).
 - **There is no separate lab-mode distro:** the same image carries
-  both postures — the gate, not the package set, is what differs. A
+  both postures. The gate differs, not the package set. A
   lab-off host is the default. Opening the posture is the
   configuration change, and the per-invocation key stays the second.
 - **Legitimate lab enablement:** with authorisation (see
@@ -96,13 +96,15 @@ What success looks like:
 
 ## See also
 
-- Safety classes chapter: <https://docs.kailash.tools/governance/safety-classes.html>
-- Responsible use (the doc the refusal message cites):
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/responsible-use.md>
-- The gate's design decision — spec §9.2 (safety defaults) +
-  spec §4.3 (the double-key gate):
+- <https://docs.kailash.tools/governance/safety-classes.html> — the
+  safety classes chapter.
+- <https://github.com/kailash-os/kailash-os/blob/master/docs/responsible-use.md>
+  — responsible use, the doc the refusal message cites.
+- The gate's design decision — the spec's double-key gate (section
+  9.2, safety defaults + section 4.3):
   <https://github.com/kailash-os/kailash-os/blob/master/docs/spec.md>
-- [Recipe directory](../directory.html)
+  — the spec.
+- [Recipe directory](../directory.html).
 
 ---
 

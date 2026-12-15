@@ -16,12 +16,12 @@ toc-title: Recipe
 ## Problem
 
 Part of the catalogue is data, not commands. Wordlists, password
-packs and specialised corpora ride as DATA-pack manifest rows
-(seclists, pw-packs/rockyou.txt, the C-7 signal/SDR pack). They are
-excluded from every default image by construction. They never ride a
-default profile. The opt-in is deliberate. The installed corpus
-revision is statable exactly. The licence establishment status is
-statable too.
+packs and specialised corpora ship as DATA-pack manifest rows
+(seclists, pw-packs/rockyou.txt, the C-7 signal/SDR pack). No
+default image carries them, by construction. They never enter a
+default profile. The opt-in is deliberate. The pack row states the
+installed corpus revision exactly. It states the licence status
+too.
 
 ## Solution
 
@@ -29,7 +29,7 @@ Inspect the pack rows, add the opt-in derivation, rebuild, verify:
 
 ```bash
 # 1. See the pack rows the manifest declares
-kailash info seclists        # status: data; rides kailash-data.wordlists-mega (KA-29)
+kailash info seclists        # status: data; pack row: kailash-data.wordlists-mega (KA-29)
 kailash info pw-packs        # rockyou.txt as the pw-packs DATA pack
 kailash list --status data
 
@@ -37,7 +37,7 @@ kailash list --status data
 #    environment.systemPackages = [ kailash-data.wordlists-mega ];
 #
 #    (packs are opt-in derivations, NOT a category enablement — they
-#     never ride a default profile)
+#     never ship in a default profile)
 
 # 3. Rebuild and switch
 sudo nixos-rebuild switch
@@ -58,32 +58,31 @@ status:  data pack installed, default-OFF pack opted in
 
 - **Why data packs are special rows:** manifest rows may carry data
   rather than command invocations. The treatment is the same
-  single-source-of-truth discipline (the pack row IS the routing
-  record). But the delivery is an opt-in derivation: a
-  multi-gigabyte corpus does not belong inside a ≤4 GB image budget.
+  single-source-of-truth discipline: the pack row is the routing
+  record. The delivery is an opt-in derivation: a multi-gigabyte
+  corpus does not belong inside a ≤4 GB image budget.
 - **The licence caveat is part of the row:** the repository licence
-  (MIT for seclists) does NOT establish per-file corpus content
-  licences — the manifest rows say so explicitly. Check each
-  redistributed file before the redistribution.
+  (MIT for seclists) does not establish per-file corpus licences.
+  The manifest rows say so explicitly. Check each redistributed file
+  before the redistribution.
 - **Refresh is a sources/lock event, not a background updater:**
   upstream pins are re-checked on cadence (update:slow for these
-  packs). A refresh lands as a reviewed PR — a system pinned to last
+  packs). A refresh lands as a reviewed PR. A system pinned to last
   month's lock keeps rebuilding the same corpus until its operator
-  pulls a newer lock. That is the exact anti-churn posture of
-  [Ride a release without breaking pinned tooling](updates.html).
-- **The provenance rules apply to data exactly as to tools:** the
-  guide's man-page version-lock contract and this book's recipe
-  provenance footers exist so any pin movement is a visible,
-  reviewable event.
+  pulls a newer lock. That is the anti-churn posture of
+  [Update a release without breaking pinned tooling](updates.html).
+- **The provenance rules apply to data exactly as to tools:** pin
+  movement is a visible, reviewable event. The guide's man-page
+  version-lock contract and this book's provenance footers say so.
 
 ## See also
 
-- Guide install chapter — the opt-in pack design:
-  <https://docs.kailash.tools/admin/install.html>
-- Data-pack treatment in the guide's coverage plan:
-  <https://docs.kailash.tools/reference/coverage.html>
-- [Ride a release without breaking pinned tooling](updates.html)
-- [Recipe directory](../directory.html)
+- <https://docs.kailash.tools/admin/install.html> — the guide's
+  install chapter, the opt-in pack design.
+- <https://docs.kailash.tools/reference/coverage.html> — the
+  guide's coverage plan, its data-pack treatment.
+- [Update a release without breaking pinned tooling](updates.html).
+- [Recipe directory](../directory.html).
 
 ---
 

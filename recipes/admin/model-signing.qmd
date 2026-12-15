@@ -16,20 +16,20 @@ toc-title: Recipe
 ## Problem
 
 The lab serves fine-tuned or downloaded model artefacts: an HF
-checkpoint, a local GGUF, a trained adapter directory. "We think
-this came from us last Tuesday" is not a trust statement. Models move
-as directories of files; a file-hash in a README is unauthenticated.
-The task: an identity-bound, tamper-evident signature over the model
-directory. A verifier checks it WITHOUT a key-distribution
+checkpoint, a local GGUF, a trained adapter directory. A mere "built
+last Tuesday" claim is not a trust statement. Models move as
+directories of files; a file-hash in a README is unauthenticated.
+The task: an identity-bound, tamper-evident signature over the
+model directory. A verifier checks it without a key-distribution
 ceremony: exactly the Sigstore model-signing flow. The D-4 manifest
 row carries it (`modelsign`, wrapping the real
 sigstore/model-transparency project — post-os#210 URL correction).
 
 ## Solution
 
-Sign with Sigstore keyless (the OIDC identity is the trust anchor), or
-with a plain key pair when the box is offline. Verify the same
-identity back:
+Sign with Sigstore keyless, or with a plain key pair when the box
+is offline. With keyless, the OIDC identity is the trust anchor.
+Verify the same identity back:
 
 ```bash
 # 1. Confirm the rows + the CLI surface at your pin
@@ -83,80 +83,83 @@ Verification failed: <file> digest mismatch
 
 What success looks like:
 
-- signing produced a signature bundle/JSON file
-- the Sigstore bundle carries the DSSE envelope, the certificate, and
-  the Rekor inclusion proof — not a bare detached hash
-- verification names the PREDICTED identity (not merely "any valid
-  chain") and fails on a single-file tamper
-- the keyless path's first run opened an OIDC flow
-- the key path worked with no network beyond the local box
+- signing produced a signature bundle/JSON file.
+- the Sigstore bundle carries the DSSE envelope, the certificate,
+  and the Rekor inclusion proof — not a bare detached hash.
+- verification names the expected identity (not merely "any valid
+  chain") and fails on a single-file tamper.
+- the keyless path's first run opened an OIDC flow.
+- the key path worked with no network beyond the local box.
 - model-card metadata that matters to the governance story sits
-  inside the signed statement (the predicate carries the metadata
-  payload per the upstream format)
-- so "who says What about this model" is itself covered
+  inside the signed statement. The predicate carries the metadata
+  payload per the upstream format.
+- so "who vouches for this model" is itself answered in the
+  signature.
 
 ## Discussion
 
-- **Why Sigstore and not "just sign with GPG":** model directories are
-  big (multi-GB) and multi-file; hashing is per-file-shard work
+- **Why Sigstore and not "just sign with GPG":** model directories
+  are big (multi-GB) and multi-file; hashing is per-file-shard work
   upstream. The model-signing approach gives a per-file digest set
-  bound into a DSSE-signed in-toto statement — so the verifier gets
+  bound into a DSSE-signed in-toto statement. The verifier gets
   file-level granularity and identity binding via the OIDC provider
-  (Google /
-  GitHub / Microsoft / CI workload identities supported upstream), and
-  a Transparency-log record of the signing event (verifiers get proof
-  of inclusion in Rekor from the bundle itself). Signers should monitor
-  the log for unexpected signing events under their identity — that is
-  exactly the discovery the transparency log buys.
+  (Google / GitHub / Microsoft / CI workload identities supported
+  upstream). It also gets a transparency-log record of the signing
+  event. Verifiers get proof of inclusion in Rekor from the bundle
+  itself. Signers should monitor the log for unexpected signing
+  events under their identity. That discovery is exactly what the
+  transparency log buys.
 - **Where the kailash row stands:** the manifest row `modelsign` pins
-  sigstore/model-signing (Apache-2.0, safety: safe — this is pure
-  signature work, no firing, no target). The signature produced by the
+  sigstore/model-signing (Apache-2.0, safety: safe). This is pure
+  signature work: no firing, no target. The signature produced by the
   pinned upstream CLI is the format contract. This recipe is
   the canonical check that the packaged wrapper agrees with the
   upstream surface at the lock's pin.
-- **Cosign and model_signing are two ends of the same design:** cosign
-  covers containers and blobs (signature attached to registry or
-  bundle next to file); model_signing covers model directories with
-  per-file semantics. A model loaded INTO a container is in both
-  worlds — sign the container AND the model directory. The two
-  signatures together cover the artefact and its contents.
+- **Cosign and model_signing are two ends of the same design:**
+  cosign covers containers and blobs. The signature attaches to the
+  registry record or a bundle next to the file. `model_signing`
+  covers model directories with per-file semantics. A model loaded
+  into a container sits in both worlds: sign the container and the
+  model directory. The two signatures together cover the artefact
+  and its contents.
 - **Private Sigstore instances:** labs that run their own Fulcio/Rekor
-  (the air-gapped/enterprise shape) pass `--trust_config` on both sign
-  and verify. The identity/provider flags still bind the human claim,
-  the trust config binds the infrastructure claim. Keep both in the
-  SAME story when citing a verification downstream.
-- **CI-shaped signing:** an automated pipeline signs with its workload
-  identity (GitHub Actions' token identity
+  (the air-gapped/enterprise shape) pass `--trust_config` on both
+  sign and verify. The identity/provider flags still bind the human
+  claim. The trust config binds the infrastructure claim. Keep both
+  in the same story when citing a verification downstream.
+- **CI-shaped signing:** an automated pipeline signs with its
+  workload identity (GitHub Actions' token identity
   `https://<org>/<repo>/.github/workflows/<wf>.yml@refs/heads/main`
-  per the upstream's supported provider list). A verifier can then
+  per the supported provider list). A verifier can then
   demand exactly that identity — provenance without a human in the
-  loop but with a nameable one.
+  loop, but with a nameable one.
 - **SLSA for models:** sigstore's model-transparency README names the
   SLSA-for-ML extension as the statement's predicate lineage. That
   provenance story ([Prove what an installed artefact
   is](sbom-artifact-verify.html)) and this recipe's signature
   statement share the same in-toto machinery. The two aim at
-  different artefact classes. Use both; cite each for what it covers.
+  different artefact classes. Use both; cite each for what it
+  covers.
 
 ## See also
 
 - [Prove what an installed artefact is: SBOM +
   provenance](sbom-artifact-verify.html) — the artefact-side of the
-  same chain
-- [Boot a verified release image](../getting-started/first-image.html)
-- The D-4 manifest rows (modelsign, cosign — kailash
-  packages manifest, single source of truth; the pre-#210
-  the helper pack row was phantom-upstream, removed per
-  os#210):
-  <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
-- sigstore/model-transparency upstream (CLI + format spec; the
-  project renamed from 'model-signing' — the manifest row's pre-#210
-  URL was corrected in the os#210 purge):
-  <https://github.com/sigstore/model-transparency> ·
-  <https://pypi.org/project/model-signing/>
-- Sigstore transparency log + Fulcio explainer:
-  <https://docs.sigstore.dev/about/bundle/>
-- [Recipe directory](../directory.html)
+  same chain.
+- [Boot a verified release image](../getting-started/first-image.html).
+- <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
+  — the D-4 manifest rows (modelsign, cosign — kailash packages
+  manifest, single source of truth). The pre-#210 helper pack row
+  was phantom-upstream, removed per os#210.
+- <https://github.com/sigstore/model-transparency> —
+  sigstore/model-transparency upstream (CLI + format spec; the
+  project renamed from 'model-signing'). The manifest row's
+  pre-#210 URL was corrected in the os#210 purge.
+- <https://pypi.org/project/model-signing/> — the model-signing
+  pypi release.
+- <https://docs.sigstore.dev/about/bundle/> — the Sigstore
+  transparency log + Fulcio explainer.
+- [Recipe directory](../directory.html).
 
 ---
 

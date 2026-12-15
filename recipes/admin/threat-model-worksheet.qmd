@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tool | `maestro` (D-5; upstream agentic-threat-modeling/MAESTRO) — the pre-#210 worksheet/visualiser pack rows were phantom-upstream (removed; names ride the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
+| Tool | `maestro` (D-5; upstream agentic-threat-modeling/MAESTRO) — the pre-#210 worksheet/visualiser pack rows were phantom-upstream (removed; names are recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
 | Section | Administrator |
 | Level | medium |
 | Time | ~60 min (a real session) |
@@ -16,17 +16,15 @@ toc-title: Recipe
 ## Problem
 
 The lab stands up (or audits) an agentic or LLM-backed system: an MCP
-server, a multi-agent pipeline, a model endpoint. The honest first
-artefact of doing that safely is a threat model. The questions: what
-does this system trust, from whom, where are the boundaries, which
-ATLAS
-techniques map onto which component. Kali culture carries a strong
-habit
-here ("do the model first"). The D-5 pack was designed
-to give the AI-side session real worksheets instead of a blank page
-(today only `maestro` is real — the worksheet/template/visualiser rows
-were phantom-upstream, removed per os#210; the frameworks themselves
-are published upstreams).
+server, a multi-agent pipeline, a model endpoint. The first
+artefact of doing that safely is a threat model. The questions:
+what does this system trust, from whom, where are the boundaries,
+which ATLAS techniques map onto which component. The Kali practice
+sets the order ("do the model first"). The D-5 pack was designed
+to give the AI-side session real worksheets instead of a blank
+page. Today only `maestro` is real — the worksheet/template/visualiser
+rows were phantom-upstream, removed per os#210. The frameworks
+themselves are published upstreams.
 
 ## Solution
 
@@ -70,13 +68,13 @@ maestro <session-start>            # the packaged CLI's elicitation entry
 kailash info garak | grep -i atlas        # e.g. AML.T0051/T0054 class
 #    (the visualiser + case-study-explorer helpers from
 #    the pre-#210 text were aspirational-only rows — phantom-upstream,
-#    removed; their names ride the
+#    removed; their names sit in the
 #    [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)
 #    until built. Map coverage yourself against the public ATLAS matrix;
 #    real incidents — e.g. the CS0023 ShadowRay class — work as the
 #    "does this boundary hold in the real world" prompts.)
 
-# 6. Write the session out: the model IS the deliverable. Store it next
+# 6. Write the session out: the model is the deliverable. Store it next
 #    to the system it describes (config comments, the lab's README) —
 #    versioned with the same declarative care as the system itself.
 ```
@@ -97,75 +95,83 @@ threats:
 
 What success looks like:
 
-- every boundary in the model names BOTH sides and the current control
+- every boundary in the model names both sides and the current
+  control.
 - every threat row carries an ATLAS reference and at least one
-  runnable probe
-- that turns the model into a plan — the D-5 pack is
-  deliberately near the ATTACK-layer surface it informs
-- the session artefact is committed (the model is versioned with its
-  system; a threat model without the system's version is orphaned)
-- case-study prompts are IN the artifact (real incidents name real
-  boundaries; not just framework letters)
+  runnable probe.
+- that turns the model into a plan — the D-5 pack is deliberately
+  near the ATTACK-layer surface it informs.
+- the session artefact is committed. The model is versioned with
+  its system; a threat model without the system's version is
+  orphaned.
+- case-study prompts are in the artifact (real incidents name real
+  boundaries; not just framework letters).
 
 ## Discussion
 
-- **Why MAESTRO for agentic systems and STRIDE-for-AI for boundaries:**
-  MAESTRO's seven layers (CSA lineage, OWASP MAS threat-modelling guide)
-  are the AGENT-system decomposition. STRIDE is the classic
-  trust-boundary elicitation adapted to AI surfaces (model-input as an
-  untrusted source at the boundary, RAG ingestion, MCP tool results).
-  A real session uses BOTH: MAESTRO for the layer walk, STRIDE sheet per
-  boundary the layer walk surfaced. The GenAI-templates pack carries the
-  per-component worksheets for the LLM-app specifics (system-prompt
-  handling, plugin/tool surfaces, retrieval paths).
-- **The session must touch a REAL system map.** D-5 content packs are
-  deliberately software-light (templates, small CLIs, visualiser) — the
-  tooling's job is to force specificity: name the port, name the
-  posture, name the ATLAS technique. A threat model produced with no
-  actual system under it is decoration. The pairing lab makes this
-  recipe honest (the mlflow/attack lab pair is the in-distro worked
-  example).
-- **ATLAS case studies are the calibration surface:** MITRE ATLAS's
-  curated real-world set (per the ATLAS data releases; the
-  case-study-explorer row wraps them browsably) gives every abstract
-  threat a real precedent — a technique that has actually been
-  demonstrated against production AI systems (e.g. namespace-reuse
-  supply-chain attacks) outranks a purely theoretical entry.
-- **The threat model is a defence-INPUT, not a doc-only artefact:**
-  Kailash's own manifest carries `atlas_tactics` per ATTACK-layer tool
-  (the technique-to-tool join) and `owasp_llm` epoch maps — the outputs
-  of a session slot straight into
+- **Why MAESTRO for agentic systems and STRIDE-for-AI for
+  boundaries:** MAESTRO's seven layers are the agent-system
+  decomposition. The lineage: CSA, and the OWASP MAS
+  threat-modelling guide. STRIDE is the classic
+  trust-boundary elicitation, adapted to AI surfaces. The untrusted
+  sources at a boundary: model input, RAG ingestion, MCP tool
+  results. A real session uses both: MAESTRO for the layer walk, and
+  one STRIDE sheet per boundary the walk surfaced. The upstream
+  GenAI templates carry the per-component worksheets for the LLM-app
+  specifics (system-prompt handling, plugin/tool surfaces, retrieval
+  paths).
+- **The session must touch a real system map.** D-5 content packs
+  are deliberately software-light (templates, small CLIs, a
+  visualiser). The tooling's job is to force specificity: name the
+  port, name the posture, name the ATLAS technique. A threat model
+  produced with no actual system under it is decoration. The pairing
+  lab grounds this recipe (the mlflow/attack lab pair is the
+  in-distro worked example).
+- **ATLAS case studies are the calibration surface:** MITRE
+  ATLAS's curated real-world set gives every abstract threat a real
+  precedent. The set is the ATLAS data releases. A technique that has actually
+  been demonstrated against production AI systems (e.g.
+  namespace-reuse supply-chain attacks) outranks a purely
+  theoretical entry.
+- **The threat model is a defence input, not a doc-only
+  artefact:** Kailash's manifest carries `atlas_tactics` per
+  ATTACK-layer tool. That is the technique-to-tool join; it also
+  carries `owasp_llm` epoch maps. The
+  outputs of a session slot straight into
   [Map a lab run to standards evidence](standards-evidence.html)
   (D-7) and into red-team plans. Model → probes → evidence are one
   pipeline; D-5 is its first stage.
-- **Keep MAESTRO's honesty rule:** upstream's security notices (verify
-  your clone's remote; forks may alter agent instructions) apply to any
-  AI-assisted session: an LLM-in-the-loop workshop is fine, but the
-  CONTENT of the model must come from the lab system's facts, not from
-  the assistant's imagination — same rule as this book's
-  no-invented-evidence rule.
+- **Keep the MAESTRO provenance rule:** upstream's security
+  notices apply to any AI-assisted session. They read: verify your
+  clone's remote; forks may alter agent instructions. An LLM-in-the-loop workshop is
+  fine. But the model's content must come from the lab system's
+  facts, not from the assistant's imagination. Same rule as this
+  book's no-invented-evidence rule.
 - **Session output discipline:** the pack rows carry
   `LicenseRef-Unknown` where upstream licences are pending
-  re-confirmation — before the run redistributes a filled workbook or a
-  derived template outside the org, re-check the pack's licence note
-  in the manifest row (the same per-file content licence caveat that
-  all Kailash data rows carry).
+  re-confirmation. Before the run redistributes a filled workbook or
+  a derived template outside the org, check the pack's licence note. The note sits in
+  the manifest row. The run redistributes filled workbooks and derived
+  templates. It is the per-file content licence caveat that all
+  Kailash data rows carry.
 
 ## See also
 
 - [Map a lab run to OWASP/NIST/ISO evidence with the
   verifier](standards-evidence.html) — where session findings become
-  cited control statements
+  cited control statements.
 - [Attack the platform, then verify](../attack-defence/attack-then-verify.html)
-  — the probe-pair discipline the session's planned probes plug into
+  — the probe-pair discipline the session's planned probes plug
+  into.
 - [Rehearse an AI incident with the playbook packs](incident-playbooks.html)
-  — what happens when a modelled threat is actually observed
-- MAESTRO upstream (the 10-phase playbook + quickstart):
-  <https://github.com/agentic-threat-modeling/MAESTRO>
-- MITRE ATLAS (techniques + case studies): <https://atlas.mitre.org/studies>
-- The D-5 manifest rows (source of truth):
-  <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
-- [Recipe directory](../directory.html)
+  — what happens when a modelled threat is actually observed.
+- <https://github.com/agentic-threat-modeling/MAESTRO> — MAESTRO
+  upstream (the 10-phase playbook + quickstart).
+- <https://atlas.mitre.org/studies> — MITRE ATLAS (techniques +
+  case studies).
+- <https://github.com/kailash-os/kailash-packages/blob/main/manifest/tools.yaml>
+  — the D-5 manifest rows (source of truth).
+- [Recipe directory](../directory.html).
 
 ---
 

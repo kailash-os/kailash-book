@@ -5,7 +5,7 @@ toc-title: Recipe
 
 | Field | Value |
 |---|---|
-| Tool | `guarddog` + `picklescan` + `modelscan` (all A-4, `safe`) — the pre-#210 inspector-quartet rows were phantom-upstream (removed; names ride the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
+| Tool | `guarddog` + `picklescan` + `modelscan` (all A-4, `safe`) — the pre-#210 inspector-quartet rows were phantom-upstream (removed; names are recorded in the [os#210 registry](https://github.com/kailash-os/kailash-os/issues/210)) |
 | Section | Administrator |
 | Level | medium |
 | Time | ~30 min per intake batch |
@@ -18,13 +18,12 @@ Model artefacts arrive from download-first-ask-later ecosystems. A
 Hugging Face pull lands a `.bin` or `.safetensors` file that the
 loader will deserialize. Its GGUF file embeds the chat-template text
 the runtime will splice into every prompt. Pickled weights are
-the documented sharp edge — loading a model is deserialization, and
+the documented risk: loading a model is deserialization, and
 deserialization runs code. The manifest dedicates Layer ATTACK's
-a-04-model-supply-chain to exactly this surface (guarddog, picklescan,
-modelscan; the pre-#210 inspector quartet was phantom-upstream and is
-removed — os#210). The lab wants the scan queue
-between "downloaded" and "torch-loaded" to exist by policy, not by
-mood.
+a-04-model-supply-chain to exactly this surface (guarddog,
+picklescan, modelscan). The pre-#210 inspector quartet was
+phantom-upstream and is removed — os#210. The lab wants the scan
+queue between "downloaded" and "torch-loaded" to exist as policy.
 
 ## Solution
 
@@ -100,73 +99,71 @@ guarddog    -> per-package findings table or JSON
    --exit-non-zero-on-finding flips any issue into a gate failure)
 ```
 
-Then the WHY — why the queue exists and why it stays between pull and
-load. The pre-#210 pickle-PoC demo row was phantom-upstream
-(removed, os#210) — the demonstration lives in the upstream's own
-documented PoC material. The pickle deserialization warning path
-(pytorch stable docs, `torch.load(weights_only=True)` mitigation) is
-the honest citation — read it, never re-run a made-up CLI:
+The queue stays between pull and load for one reason: the scans
+prove pre-load state. The pre-#210 pickle-PoC demo row was
+phantom-upstream (removed, os#210). The demonstration lives in the
+upstream's own documented PoC material. The pickle deserialization
+warning path (pytorch stable docs, the `torch.load(weights_only=True)`
+mitigation) is the citation. Read it; never re-run a made-up CLI:
 
 ```bash
 # 7. The evidence pointer (authorised lab only):
 cat /etc/kailash/safety/wrapped-exp-tools.json   # the gate's state record
 #    (post-os#210: hexstrike-ai / kailash-mcp / mcp-kali-server /
 #     mcpoison — there is no PoC row anymore; the removed
-#     row's name rides the os#210 registry)
+#     row's name is in the os#210 registry)
 ```
 
-The policy line this recipe encodes: **no file that failed (or skipped)
-the queue is loaded, and `weights_only=True` does not replace the
-queue**. Current stable `torch.load` defaults to `weights_only=True`,
-which narrows the unpickler surface but is a loader-side mitigation,
-not an intake guarantee.
+The policy line this recipe encodes: **no file that failed (or
+skipped) the queue is loaded**. And `weights_only=True` does not
+replace the queue. Current stable `torch.load` defaults to
+`weights_only=True`. That narrows the unpickler surface; it is a
+loader-side mitigation, not an intake guarantee.
 
 ## Discussion
 
 - **Why six scanners and not one:** the formats fail differently.
   `picklescan` reads pickle/PyTorch files by opcode and flags
-  dangerous globals (`eval`-class imports, `os.system`, the
-  `torch.*` code-execution paths in its global blocklist) — upstream
-  README cites its canonical demo as catching `eval` inside a
-  "totally-harmless-model". `modelscan` reads byte-wise across
+  dangerous globals. The blocklist: `eval`-class imports,
+  `os.system`, the `torch.*` code-execution paths. The
+  upstream README cites its canonical demo as catching `eval` inside
+  a "totally-harmless-model". `modelscan` reads byte-wise across
   formats — pickle, dill, joblib, cloudpickle for classic ML, plus
   H5/Keras/SavedModel — ranking findings CRITICAL/HIGH/MEDIUM/LOW.
   `guarddog` does not touch the weights at all: it scans the
   *package environment* (Semgrep source rules + metadata heuristics,
-  typosquat
-  detection) for whatever the model's dependencies pull in.
+  typosquat detection). It scans for whatever the model's
+  dependencies pull in.
   The modern formats' own vectors stay hand-checked for now (the
   pre-#210 checker/inspector rows were phantom-upstream — removed,
-  os#210); HF's own pickle-scanning doc notes the
-  pickle threat is the `STACK_GLOBAL`/`GLOBAL`/`REDUCE` opcodes while
-  safetensors' header carries a free-form `__metadata__` string map,
-  and llama.cpp's gguf constants carry
-  `tokenizer.chat_template`(+named variants) keys — text that lands
-  in the prompt path at serve time.
-- **Repo review rides top of the queue:** hand-review of the repo
-  card + file tree catches what single-file scanners cannot — a repo
-  whose `.bin` is clean but whose loader script is not. (A pre-#210
-  manifest row framed exactly this contract; it
-  was phantom-upstream and removed, os#210 — the review duty it named
-  is real and stays.)
-- **These are ATTACK-layer rows running as admin intake:** all three
-  scanner rows carry `safety.level: safe` — the guide's safety-classes
-  table reads the class as self-contained, no live firing — because
-  every scan is a
-  file-local analysis. The rows map the risk in the abstract: the
-  trio cites ATLAS AML.T0010 + AML.T0011 and OWASP LLM04 (2026 epoch)
-  / LLM03 (v2). The chat-template injection vector (GGUF
-  `tokenizer.chat_template` keys landing in the prompt path at serve
-  time) is the pre-#170-inspector-row's named vector — the vector is
-  real (llama.cpp constants), and the removed tool's mapping rode it.
+  os#210). HF's own pickle-scanning doc notes the pickle threat is
+  the `STACK_GLOBAL`/`GLOBAL`/`REDUCE` opcodes. safetensors' header
+  carries a free-form `__metadata__` string map. llama.cpp's gguf
+  constants carry `tokenizer.chat_template`(+named variants) keys —
+  text that lands in the prompt path at serve time.
+- **Repo review sits first in the queue:** hand-review of the repo
+  card + file tree catches what single-file scanners cannot. A
+  repo's `.bin` can be clean while its loader script is not. A pre-#210 manifest row framed exactly this contract. It was
+  phantom-upstream and removed, os#210. The review duty it named is
+  real and stays.
+- **These are ATTACK-layer rows running as admin intake:** every
+  scan is a file-local analysis. All three scanner rows carry
+  `safety.level: safe`. The guide's safety-classes table reads the
+  class as self-contained, no live firing. The trio cites ATLAS
+  AML.T0010 + AML.T0011. OWASP: LLM04 (2026 epoch)
+  / LLM03 (v2). The chat-template injection vector is the
+  pre-#170-inspector-row's named vector. The vector is real
+  (llama.cpp constants), and the removed tool's mapping carried it.
+  The vector: GGUF `tokenizer.chat_template` keys landing in the
+  prompt path at serve time.
 - **The exp leg:** the pre-#210 demonstration row was phantom
-  (removed, os#210) — exp-gated live-fire legs wait on the rebuild
-  contract; the gate walk
+  (removed, os#210). Exp-gated live-fire legs wait on the rebuild
+  contract. The gate walk
   ([Gate lab-mode and exp-classified tools](lab-mode-gating.html))
   stays the reference for when one lands.
 - **Nothing here loads your data:** every scanner above operates on
-  the artefact bytes directly. That is the design point of the queue —
-  it is provably pre-load analysis, so a malicious artefact cannot
+  the artefact bytes directly. That is the queue's design point:
+  provably pre-load analysis. A malicious artefact cannot
   self-protect by defending its own deserialization.
 - **Exit contracts make it CI:** `picklescan` (0/1/2),
   `modelscan` (0/1/2/3/4) and `guarddog --exit-non-zero-on-finding`
@@ -176,28 +173,31 @@ not an intake guarantee.
 ## See also
 
 - [Boot a verified release image](../getting-started/first-image.html)
-  — the verified pull that starts the intake
+  — the verified pull that starts the intake.
 - [Gate lab-mode and exp-classified tools](lab-mode-gating.html) —
-  the gate the PoC leg runs behind
+  the gate the PoC leg runs behind.
 - [Refresh wordlists and data packs](data-packs.html) — the opt-in
-  data-pack mechanism, same discipline for cache corpora
+  data-pack mechanism, same discipline for cache corpora.
 - [Serve a local model for scanning](../ops/serve-a-model.html) —
-  what runs after the intake passes
-- The guide's reference coverage (per-tool pages generate from the
-  manifest): <https://docs.kailash.tools/reference/coverage.html>
-- Upstream surfaces: guarddog README
-  <https://github.com/DataDog/guarddog> · picklescan
-  <https://github.com/mmaitre314/picklescan> · modelscan
-  <https://github.com/protectai/modelscan> · llama.cpp gguf constants
-  <https://github.com/ggml-org/llama.cpp> · safetensors format
-  <https://github.com/huggingface/safetensors>
+  what runs after the intake passes.
+- <https://docs.kailash.tools/reference/coverage.html> — the
+  guide's reference coverage (per-tool pages generate from the
+  manifest).
+- <https://github.com/DataDog/guarddog> — the guarddog README
+  upstream.
+- <https://github.com/mmaitre314/picklescan> — picklescan upstream.
+- <https://github.com/protectai/modelscan> — modelscan upstream.
+- <https://github.com/ggml-org/llama.cpp> — llama.cpp gguf constants
+  upstream.
+- <https://github.com/huggingface/safetensors> — the safetensors
+  format upstream.
 - The pre-#210 inspector rows were phantom-upstream (CLI surfaces
-  never existed) — removed per the os#210 audit; names ride the
-  registry:
-  [os#210](https://github.com/kailash-os/kailash-os/issues/210)
+  never existed). The os#210 audit removed them; the names sit in
+  the registry:
+  [os#210](https://github.com/kailash-os/kailash-os/issues/210).
 - The A-4 manifest lane (rows + Appendix-A corrections at the pin):
-  [kailash-os#76](https://github.com/kailash-os/kailash-os/issues/76)
-- [Recipe directory](../directory.html)
+  [kailash-os#76](https://github.com/kailash-os/kailash-os/issues/76).
+- [Recipe directory](../directory.html).
 
 ---
 

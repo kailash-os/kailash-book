@@ -17,16 +17,16 @@ toc-title: Recipe
 
 Kailash releases move along a staged ladder — `2026.01-alpha.1` →
 `2026.01-rc.1` → bare `2026.01` (GA) → dotted re-cuts. The operator
-decides which rung the host should pin. A lab VM tolerates an alpha.
-A published-results machine (attestations, assessments, the book's
-verification legs) should ride rc or GA. The bare name carries a
-meaning ("general availability, full review posture"). So the WRONG
-rung, or a staged cut misread as GA, silently weakens what the
-operator can state about the system.
+decides which rung the host should pin. A lab VM tolerates an
+alpha. A published-results machine (attestations, assessments, the
+book's verification legs) should use rc or GA. The bare name
+carries a meaning ("general availability, full review posture"). So
+the wrong rung silently weakens what the operator can state about
+the system. So does a staged cut misread as GA.
 
 ## Solution
 
-Read the ladder honestly (`git tag -v` shows the stage). Adopt the
+Read the ladder plainly (`git tag -v` shows the stage). Adopt the
 tag that matches the posture. Keep the escape hatch (generation
 rollback) one reboot away:
 
@@ -77,39 +77,39 @@ Tagger: Kailash Release <releases@kailash.os>
 
 What success looks like:
 
-- `git tag -v` verifies a good signature on every considered rung
+- `git tag -v` verifies a good signature on every considered rung.
 - the staged cuts carry `-alpha.N` / `-rc.N` suffixes — the bare
-  `2026.NN` does NOT appear until GA
+  `2026.NN` does not appear until GA.
 - the adopted tag's release notes carry the checklist evidence the
-  rung promises
-- rc: full checklist; alpha: the reduced §7.9 artefact set with
-  stated gaps
-- `kailash manifest validate` is green on the rebuilt system
-- the previous generation is still in the boot menu
+  rung promises.
+- rc: full checklist; alpha: the reduced section-7.9 artefact set,
+  with stated gaps.
+- `kailash manifest validate` is green on the rebuilt system.
+- the previous generation is still in the boot menu.
 
 ## Discussion
 
-- **The three stages differ by commitment, not by form.** An
-  `-alpha.N` cut iterates freely — the reduced artefact set may ship
-  with explicitly-documented gaps and punctual attestations. `-rc.N`
-  is the GA-readiness gate: the standing release checklist filled in
-  full. The train's backlog disposition is recorded (ride with
-  evidence or explicit re-scope). The artefact matrix is complete at
-  the tag, with SHA256SUMS covering every artefact. GA is the bare
-  tag after an rc. A material change in between makes `rc.N+1`
-  first. A rushed GA is what the ladder exists to prevent.
+- **The three stages differ by commitment:** an `-alpha.N` cut
+  iterates freely. The reduced artefact set may ship with
+  explicitly-documented gaps and punctual attestations. `-rc.N` is
+  the GA-readiness gate: the standing release checklist filled in
+  full. The train's backlog disposition is on record, with evidence
+  or an explicit re-scope. The artefact matrix is complete at the
+  tag, with SHA256SUMS covering every artefact. GA is the bare tag
+  after an rc. A material change in between makes `rc.N+1` first. A
+  rushed GA is what the ladder exists to prevent.
 - **Names are load-bearing.** Bare `YYYY.NN` is RESERVED for GA.
   A material re-cut of a shipped GA posts `YYYY.NN.1` only when a
   shipped artefact actually changes. Changelog-notes-only re-cuts
   keep the tag. NN is the release index within the year's train —
   not the calendar month (`2026.02` may GA in January 2027). No
   gaps, no renames: a slipping RC renumbers nothing.
-- **Adoption is one of the two ways to move forward in the update
-  model.** The operator rebuilds against a newer lock at the
-  operator's own cadence, or adopts a released lock bump as-is.
-  This recipe is the second way. Its lock-review mechanics are the
-  first — see
-  [Ride a release without breaking pinned tooling](updates.html).
+- **Adoption is one of two forward moves:** the operator rebuilds
+  against a newer lock on the operator's own cadence. Or the
+  operator adopts a released lock bump as-is. These are the two
+  ways in the update model; this recipe is the second. Its lock-review mechanics are the first
+  — see
+  [Update a release without breaking pinned tooling](updates.html).
 - **Generation rollback is the safety net, not a version pin:** an
   adoption that disappoints is restarted, not untangled. Boot the
   previous generation, then re-decide the rung. Backups of anything
@@ -126,18 +126,19 @@ What success looks like:
 
 ## See also
 
-- [Ride a release without breaking pinned tooling](updates.html) —
-  the lock-review half of moving forward
+- [Update a release without breaking pinned tooling](updates.html) —
+  the lock-review half of moving forward.
 - [Boot a verified release image](../getting-started/first-image.html)
-  — the verification chain for the artefact itself
-- Release model chapter (user-facing ladder):
-  <https://docs.kailash.tools/governance/release-model.html> ·
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/releases.md>
-- The release-cut checklist (what each rung promises):
-  <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/release-checklist.md>
+  — the verification chain for the artefact itself.
+- <https://docs.kailash.tools/governance/release-model.html> — the
+  release model chapter (user-facing ladder).
+- <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/releases.md>
+  — the guide's releases chapter.
+- <https://github.com/kailash-os/kailash-os/blob/master/docs/guide/release-checklist.md>
+  — the release-cut checklist (what each rung promises).
 - [Gate lab-mode and exp-classified tools](lab-mode-gating.html) —
-  the posture that travels with whatever rung you adopt
-- [Recipe directory](../directory.html)
+  the posture that travels with whatever rung you adopt.
+- [Recipe directory](../directory.html).
 
 ---
 
